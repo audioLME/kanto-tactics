@@ -106,7 +106,7 @@ function createNextEncounter(){
   }else{
     run.battle=createBattle(run.currentEncounter,boss);
     if(!run.battle){run.status="dead";save();render();return;}
-    save();screen="run";render();resumeBattle();
+    run.battle.mons.forEach(m=>{store.profile.seen[m.speciesId]=true;});save();screen="run";render();resumeBattle();
   }
 }
 function randomSpawn(map,side,mons,mon){
@@ -142,13 +142,9 @@ function createBattle(enc,boss){
     run.summary.trainers++;
   }
   const enemies=ids.map(id=>createEnemy(id,Math.max(3,level-Math.floor(Math.random()*3))));
-  playerMons.forEach(m=>{const p=randomSpawn(map,"left",playerMons.filter(x=>x!==m&&x.x!==0),m);m.x=p[0];m.y=p[1];m.face="right";});
-  // Resolve overlapping left spawns deterministically.
-  playerMons.forEach((m,i)=>{if(playerMons.some((x,j)=>j<i&&x.x===m.x&&x.y===m.y)){const p=randomSpawn(map,"left",playerMons.filter(x=>x!==m),m);m.x=p[0];m.y=p[1];}});
-  enemies.forEach(m=>{const p=randomSpawn(map,"right",playerMons.concat(enemies.filter(x=>x!==m)),m);m.x=p[0];m.y=p[1];m.face="left";});
-  // Ensure no team spawns on a blocker or in water it cannot cross.
-  playerMons.forEach(m=>{if(!canStand(map.cells[m.y][m.x],m)){m.x=1;m.y=Math.min(ROWS-2,playerMons.indexOf(m)+1);}});
-  enemies.forEach((m,i)=>{if(!canStand(map.cells[m.y][m.x],m)){m.x=COLS-2;m.y=Math.min(ROWS-2,i+1);}});
+  const placed=[];
+  playerMons.forEach(m=>{const p=randomSpawn(map,"left",placed,m);m.x=p[0];m.y=p[1];m.face="right";placed.push(m);});
+  enemies.forEach(m=>{const p=randomSpawn(map,"right",placed,m);m.x=p[0];m.y=p[1];m.face="left";placed.push(m);});
   const bossLine=boss?[boss.name+" steps forward. "+boss.rule]:enc.kind==="wild"?"Wild Pokémon approach. You can recruit the last surviving wild Pokémon.":"A Trainer challenges you!";
   return {id:uid("battle"),number:enc.number,type:enc.kind,areaId:enc.areaId,mons:playerMons.concat(enemies),map,phase:"idle",activeId:null,clock:0,moved:false,selectedMoveId:null,direction:"right",smoke:[],smokeOwner:null,screens:{},log:[bossLine],result:null,busy:false,boss:boss?JSON.parse(JSON.stringify(boss)):null,enemyTeamSize:enemies.length,quick:false};
 }
@@ -277,7 +273,7 @@ function runMoveEffect(actor,target,mv,effect,b){
   }
   if(effect.status){
     if(!target){addLog("No target was in range.");return true;}
-    if(Math.random()<(mv.accuracy==null?.9:mv.accuracy/100)*accuracyChance(actor,target,mv,b)){
+    if(Math.random()<accuracyChance(actor,target,mv,b)){
       if(applyStatus(target,effect.status))addLog(target.name+" is afflicted with "+effect.status+"!");
       else addLog("It had no further effect.");
     }else addLog(mv.name+" missed "+target.name+"!");
@@ -642,8 +638,8 @@ function renderMoveList(b,a){
   html+='</div><div class="actions compact">';
   if(b.phase==="aim"&&allowed)html+='<button class="btn primary" data-action="confirm-move">Use '+esc(move(b.selectedMoveId)?.name||"move")+'</button><button class="btn small" data-action="cancel-aim">Cancel</button>';
   if(allowed&&b.phase!=="aim")html+='<button class="btn small" data-action="wait">Wait</button>';
-  if(allowed&&captureAvailable())html+='<button class="btn small" data-action="capture">Recruit last wild Pokémon</button>';
-  if(allowed&&run.items.potion>0&&a.hp<a.maxHp)html+='<button class="btn small" data-action="potion">Potion ×'+run.items.potion+'</button>';
+  if(allowed&&b.phase!=="aim"&&captureAvailable())html+='<button class="btn small" data-action="capture">Recruit last wild Pokémon</button>';
+  if(allowed&&b.phase!=="aim"&&run.items.potion>0&&a.hp<a.maxHp)html+='<button class="btn small" data-action="potion">Potion ×'+run.items.potion+'</button>';
   html+='</div><p class="note">Move range '+a.moveRange+' tiles. Use one move per turn. Friendly fire is off.</p>';
   return html;
 }
@@ -706,7 +702,7 @@ function renderRun(){
   else{
     const enc=curEncounter();
     if(!enc)content=progressStats()+'<div class="panel" style="margin-top:20px"><div class="panel-body"><div class="kicker">Run started</div><h1>Ready, Trainer?</h1><p class="muted">Your opening team is assembled. Enter the first encounter when ready.</p><button class="btn primary" data-action="next-encounter">Enter encounter 1 →</button></div></div><div style="margin-top:14px">'+renderRoster()+'</div>';
-    else if(enc.stage==="battle")content=progressStats()+encounterHeading(enc,battle())+'<div class="two-col">'+renderBattle()+'</div>';
+    else if(enc.stage==="battle")content=renderBattle();
     else if(enc.stage==="event")content=renderSpecial();
     else if(enc.stage==="reward")content=progressStats()+renderReward();
     else if(enc.stage==="complete")content=renderComplete();
