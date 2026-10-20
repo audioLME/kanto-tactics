@@ -8,6 +8,13 @@ Serve the repository root over HTTP (do not open index.html directly as a file).
 
 No build step or backend is required. Run progress autosaves to localStorage in the current browser profile.
 
+## Controls
+
+- **Move:** during your Pokémon's turn, click a highlighted blue tile. Movement is optional and can be used once before attacking.
+- **Attack:** choose a move, then point or click in the direction you want to face. The orange preview shows the move's affected tiles. Click **Use Move** to execute it. WASD or the arrow keys also change aim direction; Escape cancels aiming.
+- **Wait / items:** Wait, use a Potion, or attempt a capture instead of attacking. Capture is available only when one wild Pokémon remains alive. A failed attempt uses your turn.
+- **Between encounters:** use the party/reserve controls to add, swap, or revive Pokémon. Trainers and Gym/League teams are limited by your current party capacity; wild groups can contain up to four Pokémon.
+
 ## Included in this build
 
 - Main menu, new run, continue, three-Pokémon starter selection, Pokédex search.
