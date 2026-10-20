@@ -1,0 +1,365 @@
+{
+  "note": "24 reusable visual/tactical area templates. Battle maps are procedurally populated using each template's palette and theme.",
+  "areas": [
+    {
+      "id": "route-meadow",
+      "name": "Route Meadow",
+      "theme": "meadow",
+      "palette": {
+        "ground": "#a8ce72",
+        "path": "#d5c58a",
+        "water": "#77a8d1",
+        "wall": "#5d695b",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "Open ground, scattered brush, and broad sightlines.",
+      "seed": 17
+    },
+    {
+      "id": "viridian-forest",
+      "name": "Viridian Forest",
+      "theme": "forest",
+      "palette": {
+        "ground": "#6eaa62",
+        "path": "#7f9d4f",
+        "water": "#5b9c91",
+        "wall": "#5d695b",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "Dense grass and trees create narrow approach lanes.",
+      "seed": 18
+    },
+    {
+      "id": "pewter-outskirts",
+      "name": "Pewter Outskirts",
+      "theme": "rock",
+      "palette": {
+        "ground": "#b2a28a",
+        "path": "#8b8171",
+        "water": "#789f9a",
+        "wall": "#5d695b",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "Rocky ground with boulders and exposed paths.",
+      "seed": 19
+    },
+    {
+      "id": "mt-moon-entrance",
+      "name": "Mt. Moon Entrance",
+      "theme": "cave",
+      "palette": {
+        "ground": "#827c91",
+        "path": "#8b8171",
+        "water": "#536c86",
+        "wall": "#5d695b",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "A rough cave entrance with pockets of open floor.",
+      "seed": 20
+    },
+    {
+      "id": "mt-moon-cavern",
+      "name": "Mt. Moon Cavern",
+      "theme": "cave",
+      "palette": {
+        "ground": "#777386",
+        "path": "#9a8b7c",
+        "water": "#425d7b",
+        "wall": "#5d695b",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "Cave floor, stone cover, and narrow chokepoints.",
+      "seed": 21
+    },
+    {
+      "id": "cerulean-riverbank",
+      "name": "Cerulean Riverbank",
+      "theme": "water",
+      "palette": {
+        "ground": "#8cbf82",
+        "path": "#b8b38a",
+        "water": "#4b9fca",
+        "wall": "#5d695b",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "Water channels divide the arena into tactical islands.",
+      "seed": 22
+    },
+    {
+      "id": "nugget-bridge",
+      "name": "Nugget Bridge",
+      "theme": "bridge",
+      "palette": {
+        "ground": "#83b875",
+        "path": "#c3ad84",
+        "water": "#5fafd0",
+        "wall": "#5d695b",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "A long route with water edges and a clear central lane.",
+      "seed": 23
+    },
+    {
+      "id": "vermilion-docks",
+      "name": "Vermilion Docks",
+      "theme": "water",
+      "palette": {
+        "ground": "#83a66b",
+        "path": "#beaa82",
+        "water": "#3e91bd",
+        "wall": "#5d695b",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "Wooden platforms and water crossings shape movement.",
+      "seed": 24
+    },
+    {
+      "id": "diglett-tunnel",
+      "name": "Diglett Tunnel",
+      "theme": "cave",
+      "palette": {
+        "ground": "#a58d71",
+        "path": "#91775f",
+        "water": "#675b52",
+        "wall": "#5d695b",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "A sandy underground passage with scattered rocks.",
+      "seed": 25
+    },
+    {
+      "id": "rock-tunnel",
+      "name": "Rock Tunnel",
+      "theme": "cave",
+      "palette": {
+        "ground": "#777782",
+        "path": "#8c8278",
+        "water": "#495a72",
+        "wall": "#5d695b",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "Dark stone corridors reward careful positioning.",
+      "seed": 26
+    },
+    {
+      "id": "lavender-path",
+      "name": "Lavender Path",
+      "theme": "graveyard",
+      "palette": {
+        "ground": "#8b9b85",
+        "path": "#a29b90",
+        "water": "#73879b",
+        "wall": "#5d695b",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "Quiet grass and weathered stone markers.",
+      "seed": 27
+    },
+    {
+      "id": "celadon-garden",
+      "name": "Celadon Garden",
+      "theme": "garden",
+      "palette": {
+        "ground": "#77b56e",
+        "path": "#b6bd8b",
+        "water": "#76a9c6",
+        "wall": "#5d695b",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "A lush garden with flower patches and cover.",
+      "seed": 28
+    },
+    {
+      "id": "cycling-road",
+      "name": "Cycling Road",
+      "theme": "road",
+      "palette": {
+        "ground": "#8bbd79",
+        "path": "#cbb790",
+        "water": "#7fa6c4",
+        "wall": "#5d695b",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "Long asphalt-like lanes with grassy shoulders.",
+      "seed": 29
+    },
+    {
+      "id": "fuchsia-marsh",
+      "name": "Fuchsia Marsh",
+      "theme": "marsh",
+      "palette": {
+        "ground": "#80a86b",
+        "path": "#8d9470",
+        "water": "#568a9c",
+        "wall": "#5d695b",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "Muddy ground and pools slow the safest routes.",
+      "seed": 30
+    },
+    {
+      "id": "safari-meadow",
+      "name": "Safari Meadow",
+      "theme": "meadow",
+      "palette": {
+        "ground": "#9dc76f",
+        "path": "#c4b87f",
+        "water": "#7aaac3",
+        "wall": "#5d695b",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "Tall grass provides concealment for wild Pokémon.",
+      "seed": 31
+    },
+    {
+      "id": "seafoam-shore",
+      "name": "Seafoam Shore",
+      "theme": "water",
+      "palette": {
+        "ground": "#8ec3a0",
+        "path": "#d0c8a1",
+        "water": "#4a9fca",
+        "wall": "#5d695b",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "Beach sand meets shallow water and rocky cover.",
+      "seed": 32
+    },
+    {
+      "id": "seafoam-cavern",
+      "name": "Seafoam Cavern",
+      "theme": "cave",
+      "palette": {
+        "ground": "#777e8c",
+        "path": "#96969b",
+        "water": "#4b8cbb",
+        "wall": "#5d695b",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "Cold cave floor and slick water passages.",
+      "seed": 33
+    },
+    {
+      "id": "cinnabar-coast",
+      "name": "Cinnabar Coast",
+      "theme": "volcanic",
+      "palette": {
+        "ground": "#9ca16f",
+        "path": "#be9872",
+        "water": "#6093b4",
+        "wall": "#5d695b",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "Volcanic rock and warm earth frame the battlefield.",
+      "seed": 34
+    },
+    {
+      "id": "pokemon-mansion",
+      "name": "Pokémon Mansion",
+      "theme": "ruins",
+      "palette": {
+        "ground": "#8f967a",
+        "path": "#9e8f7d",
+        "water": "#5f7180",
+        "wall": "#5d695b",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "Ruined floors and old stone blocks create cover.",
+      "seed": 35
+    },
+    {
+      "id": "brock-gym",
+      "name": "Pewter Gym",
+      "theme": "gym-rock",
+      "palette": {
+        "ground": "#9f927f",
+        "path": "#8d857c",
+        "water": "#607d91",
+        "wall": "#736c7e",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "A rocky arena with compact lanes and boulder cover.",
+      "seed": 36
+    },
+    {
+      "id": "misty-gym",
+      "name": "Cerulean Gym",
+      "theme": "gym-water",
+      "palette": {
+        "ground": "#81b89c",
+        "path": "#bdc9a0",
+        "water": "#4198c3",
+        "wall": "#736c7e",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "A water-themed arena with shallow channels.",
+      "seed": 37
+    },
+    {
+      "id": "surge-gym",
+      "name": "Vermilion Gym",
+      "theme": "gym-electric",
+      "palette": {
+        "ground": "#8dab75",
+        "path": "#b9ad81",
+        "water": "#679ab3",
+        "wall": "#736c7e",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "An electric gym with clean lanes and obstacle clusters.",
+      "seed": 38
+    },
+    {
+      "id": "erika-gym",
+      "name": "Celadon Gym",
+      "theme": "gym-grass",
+      "palette": {
+        "ground": "#70ae67",
+        "path": "#c0c98d",
+        "water": "#639f9f",
+        "wall": "#736c7e",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "A garden arena with grass and flower patches.",
+      "seed": 39
+    },
+    {
+      "id": "koga-gym",
+      "name": "Fuchsia Gym",
+      "theme": "gym-poison",
+      "palette": {
+        "ground": "#8ba46c",
+        "path": "#a0a080",
+        "water": "#648c94",
+        "wall": "#736c7e",
+        "grass": "#598d4f",
+        "highlight": "#ead38b"
+      },
+      "description": "A marshy arena with uneven cover and narrow passages.",
+      "seed": 40
+    }
+  ]
+}

@@ -1,0 +1,6126 @@
+{
+  "source": "fanzeyi/pokemon.json",
+  "note": "Contains the 612 English-named move records supplied by the source dataset. Current species loadouts use a generated subset from the original 165-move catalogue; the combat engine supports direct damage plus common status, stat-stage, healing, and fixed-damage effects.",
+  "moves": [
+    {
+      "id": 1,
+      "name": "Pound",
+      "type": "Normal",
+      "category": "physical",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 35,
+      "generationOne": true
+    },
+    {
+      "id": 2,
+      "name": "Karate Chop",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 50,
+      "accuracy": 100,
+      "pp": 25,
+      "generationOne": true
+    },
+    {
+      "id": 3,
+      "name": "Double Slap",
+      "type": "Normal",
+      "category": "physical",
+      "power": 15,
+      "accuracy": 85,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 4,
+      "name": "Comet Punch",
+      "type": "Normal",
+      "category": "physical",
+      "power": 18,
+      "accuracy": 85,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 5,
+      "name": "Mega Punch",
+      "type": "Normal",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 85,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 6,
+      "name": "Pay Day",
+      "type": "Normal",
+      "category": "physical",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 7,
+      "name": "Fire Punch",
+      "type": "Fire",
+      "category": "physical",
+      "power": 75,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 8,
+      "name": "Ice Punch",
+      "type": "Ice",
+      "category": "physical",
+      "power": 75,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 9,
+      "name": "Thunder Punch",
+      "type": "Electric",
+      "category": "physical",
+      "power": 75,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 10,
+      "name": "Scratch",
+      "type": "Normal",
+      "category": "physical",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 35,
+      "generationOne": true
+    },
+    {
+      "id": 11,
+      "name": "Vice Grip",
+      "type": "Normal",
+      "category": "physical",
+      "power": 55,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 12,
+      "name": "Guillotine",
+      "type": "Normal",
+      "category": "physical",
+      "power": null,
+      "accuracy": 30,
+      "pp": 5,
+      "generationOne": true
+    },
+    {
+      "id": 13,
+      "name": "Razor Wind",
+      "type": "Normal",
+      "category": "special",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 14,
+      "name": "Swords Dance",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 15,
+      "name": "Cut",
+      "type": "Normal",
+      "category": "physical",
+      "power": 50,
+      "accuracy": 95,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 16,
+      "name": "Gust",
+      "type": "Fighting",
+      "category": "special",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 35,
+      "generationOne": true
+    },
+    {
+      "id": 17,
+      "name": "Wing Attack",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 35,
+      "generationOne": true
+    },
+    {
+      "id": 18,
+      "name": "Whirlwind",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 19,
+      "name": "Fly",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 90,
+      "accuracy": 95,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 20,
+      "name": "Bind",
+      "type": "Normal",
+      "category": "physical",
+      "power": 15,
+      "accuracy": 85,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 21,
+      "name": "Slam",
+      "type": "Normal",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 75,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 22,
+      "name": "Vine Whip",
+      "type": "Grass",
+      "category": "physical",
+      "power": 45,
+      "accuracy": 100,
+      "pp": 25,
+      "generationOne": true
+    },
+    {
+      "id": 23,
+      "name": "Stomp",
+      "type": "Normal",
+      "category": "physical",
+      "power": 65,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 24,
+      "name": "Double Kick",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 30,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 25,
+      "name": "Mega Kick",
+      "type": "Normal",
+      "category": "physical",
+      "power": 120,
+      "accuracy": 75,
+      "pp": 5,
+      "generationOne": true
+    },
+    {
+      "id": 26,
+      "name": "Jump Kick",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 130,
+      "accuracy": 95,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 27,
+      "name": "Rolling Kick",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 60,
+      "accuracy": 85,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 28,
+      "name": "Sand Attack",
+      "type": "Ground",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 29,
+      "name": "Headbutt",
+      "type": "Normal",
+      "category": "physical",
+      "power": 70,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 30,
+      "name": "Horn Attack",
+      "type": "Normal",
+      "category": "physical",
+      "power": 65,
+      "accuracy": 100,
+      "pp": 25,
+      "generationOne": true
+    },
+    {
+      "id": 31,
+      "name": "Fury Attack",
+      "type": "Normal",
+      "category": "physical",
+      "power": 15,
+      "accuracy": 85,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 32,
+      "name": "Horn Drill",
+      "type": "Normal",
+      "category": "physical",
+      "power": null,
+      "accuracy": 30,
+      "pp": 5,
+      "generationOne": true
+    },
+    {
+      "id": 33,
+      "name": "Tackle",
+      "type": "Normal",
+      "category": "physical",
+      "power": 50,
+      "accuracy": 100,
+      "pp": 35,
+      "generationOne": true
+    },
+    {
+      "id": 34,
+      "name": "Body Slam",
+      "type": "Normal",
+      "category": "physical",
+      "power": 85,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 35,
+      "name": "Wrap",
+      "type": "Normal",
+      "category": "physical",
+      "power": 15,
+      "accuracy": 90,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 36,
+      "name": "Take Down",
+      "type": "Normal",
+      "category": "physical",
+      "power": 90,
+      "accuracy": 85,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 37,
+      "name": "Thrash",
+      "type": "Normal",
+      "category": "physical",
+      "power": 120,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 38,
+      "name": "Double-Edge",
+      "type": "Normal",
+      "category": "physical",
+      "power": 120,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 39,
+      "name": "Tail Whip",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 40,
+      "name": "Poison Sting",
+      "type": "Poison",
+      "category": "physical",
+      "power": 15,
+      "accuracy": 100,
+      "pp": 35,
+      "generationOne": true
+    },
+    {
+      "id": 41,
+      "name": "Twineedle",
+      "type": "Bug",
+      "category": "physical",
+      "power": 25,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 42,
+      "name": "Pin Missile",
+      "type": "Bug",
+      "category": "physical",
+      "power": 25,
+      "accuracy": 95,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 43,
+      "name": "Leer",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 44,
+      "name": "Bite",
+      "type": "Dark",
+      "category": "physical",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 25,
+      "generationOne": true
+    },
+    {
+      "id": 45,
+      "name": "Growl",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 40,
+      "generationOne": true
+    },
+    {
+      "id": 46,
+      "name": "Roar",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 47,
+      "name": "Sing",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 55,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 48,
+      "name": "Supersonic",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 55,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 49,
+      "name": "Sonic Boom",
+      "type": "Normal",
+      "category": "special",
+      "power": null,
+      "accuracy": 90,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 50,
+      "name": "Disable",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 51,
+      "name": "Acid",
+      "type": "Poison",
+      "category": "special",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 52,
+      "name": "Ember",
+      "type": "Fire",
+      "category": "special",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 25,
+      "generationOne": true
+    },
+    {
+      "id": 53,
+      "name": "Flamethrower",
+      "type": "Fire",
+      "category": "special",
+      "power": 90,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 54,
+      "name": "Mist",
+      "type": "Ice",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 55,
+      "name": "Water Gun",
+      "type": "Water",
+      "category": "special",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 25,
+      "generationOne": true
+    },
+    {
+      "id": 56,
+      "name": "Hydro Pump",
+      "type": "Water",
+      "category": "special",
+      "power": 110,
+      "accuracy": 80,
+      "pp": 5,
+      "generationOne": true
+    },
+    {
+      "id": 57,
+      "name": "Surf",
+      "type": "Water",
+      "category": "special",
+      "power": 90,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 58,
+      "name": "Ice Beam",
+      "type": "Ice",
+      "category": "special",
+      "power": 90,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 59,
+      "name": "Blizzard",
+      "type": "Ice",
+      "category": "special",
+      "power": 110,
+      "accuracy": 70,
+      "pp": 5,
+      "generationOne": true
+    },
+    {
+      "id": 60,
+      "name": "Psybeam",
+      "type": "Psychic",
+      "category": "special",
+      "power": 65,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 61,
+      "name": "Bubble Beam",
+      "type": "Water",
+      "category": "special",
+      "power": 65,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 62,
+      "name": "Aurora Beam",
+      "type": "Ice",
+      "category": "special",
+      "power": 65,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 63,
+      "name": "Hyper Beam",
+      "type": "Normal",
+      "category": "special",
+      "power": 150,
+      "accuracy": 90,
+      "pp": 5,
+      "generationOne": true
+    },
+    {
+      "id": 64,
+      "name": "Peck",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 35,
+      "accuracy": 100,
+      "pp": 35,
+      "generationOne": true
+    },
+    {
+      "id": 65,
+      "name": "Drill Peck",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 66,
+      "name": "Submission",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 80,
+      "pp": 25,
+      "generationOne": true
+    },
+    {
+      "id": 67,
+      "name": "Low Kick",
+      "type": "Fighting",
+      "category": "physical",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 68,
+      "name": "Counter",
+      "type": "Fighting",
+      "category": "physical",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 69,
+      "name": "Seismic Toss",
+      "type": "Fighting",
+      "category": "physical",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 70,
+      "name": "Strength",
+      "type": "Normal",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 71,
+      "name": "Absorb",
+      "type": "Grass",
+      "category": "special",
+      "power": 20,
+      "accuracy": 100,
+      "pp": 25,
+      "generationOne": true
+    },
+    {
+      "id": 72,
+      "name": "Mega Drain",
+      "type": "Grass",
+      "category": "special",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 73,
+      "name": "Leech Seed",
+      "type": "Grass",
+      "category": "status",
+      "power": null,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 74,
+      "name": "Growth",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 40,
+      "generationOne": true
+    },
+    {
+      "id": 75,
+      "name": "Razor Leaf",
+      "type": "Grass",
+      "category": "physical",
+      "power": 55,
+      "accuracy": 95,
+      "pp": 25,
+      "generationOne": true
+    },
+    {
+      "id": 76,
+      "name": "Solar Beam",
+      "type": "Grass",
+      "category": "special",
+      "power": 120,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 77,
+      "name": "Poison Powder",
+      "type": "Poison",
+      "category": "status",
+      "power": null,
+      "accuracy": 75,
+      "pp": 35,
+      "generationOne": true
+    },
+    {
+      "id": 78,
+      "name": "Stun Spore",
+      "type": "Grass",
+      "category": "status",
+      "power": null,
+      "accuracy": 75,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 79,
+      "name": "Sleep Powder",
+      "type": "Grass",
+      "category": "status",
+      "power": null,
+      "accuracy": 75,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 80,
+      "name": "Petal Dance",
+      "type": "Grass",
+      "category": "special",
+      "power": 120,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 81,
+      "name": "String Shot",
+      "type": "Bug",
+      "category": "status",
+      "power": null,
+      "accuracy": 95,
+      "pp": 40,
+      "generationOne": true
+    },
+    {
+      "id": 82,
+      "name": "Dragon Rage",
+      "type": "Dragon",
+      "category": "special",
+      "power": null,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 83,
+      "name": "Fire Spin",
+      "type": "Fire",
+      "category": "special",
+      "power": 35,
+      "accuracy": 85,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 84,
+      "name": "Thunder Shock",
+      "type": "Electric",
+      "category": "special",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 85,
+      "name": "Thunderbolt",
+      "type": "Electric",
+      "category": "special",
+      "power": 90,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 86,
+      "name": "Thunder Wave",
+      "type": "Electric",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 87,
+      "name": "Thunder",
+      "type": "Electric",
+      "category": "special",
+      "power": 110,
+      "accuracy": 70,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 88,
+      "name": "Rock Throw",
+      "type": "Rock",
+      "category": "physical",
+      "power": 50,
+      "accuracy": 90,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 89,
+      "name": "Earthquake",
+      "type": "Ground",
+      "category": "physical",
+      "power": 100,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 90,
+      "name": "Fissure",
+      "type": "Ground",
+      "category": "physical",
+      "power": null,
+      "accuracy": 30,
+      "pp": 5,
+      "generationOne": true
+    },
+    {
+      "id": 91,
+      "name": "Dig",
+      "type": "Ground",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 92,
+      "name": "Toxic",
+      "type": "Poison",
+      "category": "status",
+      "power": null,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 93,
+      "name": "Confusion",
+      "type": "Psychic",
+      "category": "special",
+      "power": 50,
+      "accuracy": 100,
+      "pp": 25,
+      "generationOne": true
+    },
+    {
+      "id": 94,
+      "name": "Psychic",
+      "type": "Psychic",
+      "category": "special",
+      "power": 90,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 95,
+      "name": "Hypnosis",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": 60,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 96,
+      "name": "Meditate",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 40,
+      "generationOne": true
+    },
+    {
+      "id": 97,
+      "name": "Agility",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 98,
+      "name": "Quick Attack",
+      "type": "Normal",
+      "category": "physical",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 99,
+      "name": "Rage",
+      "type": "Normal",
+      "category": "physical",
+      "power": 20,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 100,
+      "name": "Teleport",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 101,
+      "name": "Night Shade",
+      "type": "Ghost",
+      "category": "special",
+      "power": null,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 102,
+      "name": "Mimic",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 103,
+      "name": "Screech",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 85,
+      "pp": 40,
+      "generationOne": true
+    },
+    {
+      "id": 104,
+      "name": "Double Team",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 105,
+      "name": "Recover",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 106,
+      "name": "Harden",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 107,
+      "name": "Minimize",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 108,
+      "name": "Smokescreen",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 109,
+      "name": "Confuse Ray",
+      "type": "Ghost",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 110,
+      "name": "Withdraw",
+      "type": "Water",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 40,
+      "generationOne": true
+    },
+    {
+      "id": 111,
+      "name": "Defense Curl",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 40,
+      "generationOne": true
+    },
+    {
+      "id": 112,
+      "name": "Barrier",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 113,
+      "name": "Light Screen",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 114,
+      "name": "Haze",
+      "type": "Ice",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 115,
+      "name": "Reflect",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 116,
+      "name": "Focus Energy",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 117,
+      "name": "Bide",
+      "type": "Normal",
+      "category": "physical",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 118,
+      "name": "Metronome",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 119,
+      "name": "Mirror Move",
+      "type": "Fighting",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 120,
+      "name": "Self-Destruct",
+      "type": "Normal",
+      "category": "physical",
+      "power": 200,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": true
+    },
+    {
+      "id": 121,
+      "name": "Egg Bomb",
+      "type": "Normal",
+      "category": "physical",
+      "power": 100,
+      "accuracy": 75,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 122,
+      "name": "Lick",
+      "type": "Ghost",
+      "category": "physical",
+      "power": 30,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 123,
+      "name": "Smog",
+      "type": "Poison",
+      "category": "special",
+      "power": 30,
+      "accuracy": 70,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 124,
+      "name": "Sludge",
+      "type": "Poison",
+      "category": "special",
+      "power": 65,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 125,
+      "name": "Bone Club",
+      "type": "Ground",
+      "category": "physical",
+      "power": 65,
+      "accuracy": 85,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 126,
+      "name": "Fire Blast",
+      "type": "Fire",
+      "category": "special",
+      "power": 110,
+      "accuracy": 85,
+      "pp": 5,
+      "generationOne": true
+    },
+    {
+      "id": 127,
+      "name": "Waterfall",
+      "type": "Water",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 128,
+      "name": "Clamp",
+      "type": "Water",
+      "category": "physical",
+      "power": 35,
+      "accuracy": 85,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 129,
+      "name": "Swift",
+      "type": "Normal",
+      "category": "special",
+      "power": 60,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 130,
+      "name": "Skull Bash",
+      "type": "Normal",
+      "category": "physical",
+      "power": 130,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 131,
+      "name": "Spike Cannon",
+      "type": "Normal",
+      "category": "physical",
+      "power": 20,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 132,
+      "name": "Constrict",
+      "type": "Normal",
+      "category": "physical",
+      "power": 10,
+      "accuracy": 100,
+      "pp": 35,
+      "generationOne": true
+    },
+    {
+      "id": 133,
+      "name": "Amnesia",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 134,
+      "name": "Kinesis",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": 80,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 135,
+      "name": "Soft-Boiled",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 136,
+      "name": "High Jump Kick",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 130,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 137,
+      "name": "Glare",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 138,
+      "name": "Dream Eater",
+      "type": "Psychic",
+      "category": "special",
+      "power": 100,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 139,
+      "name": "Poison Gas",
+      "type": "Poison",
+      "category": "status",
+      "power": null,
+      "accuracy": 90,
+      "pp": 40,
+      "generationOne": true
+    },
+    {
+      "id": 140,
+      "name": "Barrage",
+      "type": "Normal",
+      "category": "physical",
+      "power": 15,
+      "accuracy": 85,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 141,
+      "name": "Leech Life",
+      "type": "Bug",
+      "category": "physical",
+      "power": 20,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 142,
+      "name": "Lovely Kiss",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 75,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 143,
+      "name": "Sky Attack",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 140,
+      "accuracy": 90,
+      "pp": 5,
+      "generationOne": true
+    },
+    {
+      "id": 144,
+      "name": "Transform",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 145,
+      "name": "Bubble",
+      "type": "Water",
+      "category": "special",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 146,
+      "name": "Dizzy Punch",
+      "type": "Normal",
+      "category": "physical",
+      "power": 70,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 147,
+      "name": "Spore",
+      "type": "Grass",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 148,
+      "name": "Flash",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 149,
+      "name": "Psywave",
+      "type": "Psychic",
+      "category": "special",
+      "power": null,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 150,
+      "name": "Splash",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 40,
+      "generationOne": true
+    },
+    {
+      "id": 151,
+      "name": "Acid Armor",
+      "type": "Poison",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 152,
+      "name": "Crabhammer",
+      "type": "Water",
+      "category": "physical",
+      "power": 100,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 153,
+      "name": "Explosion",
+      "type": "Normal",
+      "category": "physical",
+      "power": 250,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": true
+    },
+    {
+      "id": 154,
+      "name": "Fury Swipes",
+      "type": "Normal",
+      "category": "physical",
+      "power": 18,
+      "accuracy": 80,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 155,
+      "name": "Bonemerang",
+      "type": "Ground",
+      "category": "physical",
+      "power": 50,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 156,
+      "name": "Rest",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 157,
+      "name": "Rock Slide",
+      "type": "Rock",
+      "category": "physical",
+      "power": 75,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 158,
+      "name": "Hyper Fang",
+      "type": "Normal",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 90,
+      "pp": 15,
+      "generationOne": true
+    },
+    {
+      "id": 159,
+      "name": "Sharpen",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 160,
+      "name": "Conversion",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 30,
+      "generationOne": true
+    },
+    {
+      "id": 161,
+      "name": "Tri Attack",
+      "type": "Normal",
+      "category": "special",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 162,
+      "name": "Super Fang",
+      "type": "Normal",
+      "category": "physical",
+      "power": null,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 163,
+      "name": "Slash",
+      "type": "Normal",
+      "category": "physical",
+      "power": 70,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": true
+    },
+    {
+      "id": 164,
+      "name": "Substitute",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 165,
+      "name": "Struggle",
+      "type": "Normal",
+      "category": "physical",
+      "power": 50,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": true
+    },
+    {
+      "id": 166,
+      "name": "Sketch",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 1,
+      "generationOne": false
+    },
+    {
+      "id": 167,
+      "name": "Triple Kick",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 10,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 168,
+      "name": "Thief",
+      "type": "Dark",
+      "category": "physical",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 169,
+      "name": "Spider Web",
+      "type": "Bug",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 170,
+      "name": "Mind Reader",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 171,
+      "name": "Nightmare",
+      "type": "Ghost",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 172,
+      "name": "Flame Wheel",
+      "type": "Fire",
+      "category": "physical",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 25,
+      "generationOne": false
+    },
+    {
+      "id": 173,
+      "name": "Snore",
+      "type": "Normal",
+      "category": "special",
+      "power": 50,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 174,
+      "name": "Curse",
+      "type": "Ghost",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 175,
+      "name": "Flail",
+      "type": "Normal",
+      "category": "physical",
+      "power": null,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 176,
+      "name": "Conversion 2",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 30,
+      "generationOne": false
+    },
+    {
+      "id": 177,
+      "name": "Aeroblast",
+      "type": "Fighting",
+      "category": "special",
+      "power": 100,
+      "accuracy": 95,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 178,
+      "name": "Cotton Spore",
+      "type": "Grass",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 40,
+      "generationOne": false
+    },
+    {
+      "id": 179,
+      "name": "Reversal",
+      "type": "Fighting",
+      "category": "physical",
+      "power": null,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 180,
+      "name": "Spite",
+      "type": "Ghost",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 181,
+      "name": "Powder Snow",
+      "type": "Ice",
+      "category": "special",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 25,
+      "generationOne": false
+    },
+    {
+      "id": 182,
+      "name": "Protect",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 183,
+      "name": "Mach Punch",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": false
+    },
+    {
+      "id": 184,
+      "name": "Scary Face",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 185,
+      "name": "Feint Attack",
+      "type": "Dark",
+      "category": "physical",
+      "power": 60,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 186,
+      "name": "Sweet Kiss",
+      "type": "Fairy",
+      "category": "status",
+      "power": null,
+      "accuracy": 75,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 187,
+      "name": "Belly Drum",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 188,
+      "name": "Sludge Bomb",
+      "type": "Poison",
+      "category": "special",
+      "power": 90,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 189,
+      "name": "Mud-Slap",
+      "type": "Ground",
+      "category": "special",
+      "power": 20,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 190,
+      "name": "Octazooka",
+      "type": "Water",
+      "category": "special",
+      "power": 65,
+      "accuracy": 85,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 191,
+      "name": "Spikes",
+      "type": "Ground",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 192,
+      "name": "Zap Cannon",
+      "type": "Electric",
+      "category": "special",
+      "power": 120,
+      "accuracy": 50,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 193,
+      "name": "Foresight",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 40,
+      "generationOne": false
+    },
+    {
+      "id": 194,
+      "name": "Destiny Bond",
+      "type": "Ghost",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 195,
+      "name": "Perish Song",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 196,
+      "name": "Icy Wind",
+      "type": "Ice",
+      "category": "special",
+      "power": 55,
+      "accuracy": 95,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 197,
+      "name": "Detect",
+      "type": "Fighting",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 198,
+      "name": "Bone Rush",
+      "type": "Ground",
+      "category": "physical",
+      "power": 25,
+      "accuracy": 80,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 199,
+      "name": "Lock-On",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 200,
+      "name": "Outrage",
+      "type": "Dragon",
+      "category": "physical",
+      "power": 120,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 201,
+      "name": "Sandstorm",
+      "type": "Rock",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 202,
+      "name": "Giga Drain",
+      "type": "Grass",
+      "category": "special",
+      "power": 75,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 203,
+      "name": "Endure",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 204,
+      "name": "Charm",
+      "type": "Fairy",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 205,
+      "name": "Rollout",
+      "type": "Rock",
+      "category": "physical",
+      "power": 30,
+      "accuracy": 90,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 206,
+      "name": "False Swipe",
+      "type": "Normal",
+      "category": "physical",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 40,
+      "generationOne": false
+    },
+    {
+      "id": 207,
+      "name": "Swagger",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 90,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 208,
+      "name": "Milk Drink",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 209,
+      "name": "Spark",
+      "type": "Electric",
+      "category": "physical",
+      "power": 65,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 210,
+      "name": "Fury Cutter",
+      "type": "Bug",
+      "category": "physical",
+      "power": 40,
+      "accuracy": 95,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 211,
+      "name": "Steel Wing",
+      "type": "Steel",
+      "category": "physical",
+      "power": 70,
+      "accuracy": 90,
+      "pp": 25,
+      "generationOne": false
+    },
+    {
+      "id": 212,
+      "name": "Mean Look",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 213,
+      "name": "Attract",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 214,
+      "name": "Sleep Talk",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 215,
+      "name": "Heal Bell",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 216,
+      "name": "Return",
+      "type": "Normal",
+      "category": "physical",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 217,
+      "name": "Present",
+      "type": "Normal",
+      "category": "physical",
+      "power": null,
+      "accuracy": 90,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 218,
+      "name": "Frustration",
+      "type": "Normal",
+      "category": "physical",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 219,
+      "name": "Safeguard",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 25,
+      "generationOne": false
+    },
+    {
+      "id": 220,
+      "name": "Pain Split",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 221,
+      "name": "Sacred Fire",
+      "type": "Fire",
+      "category": "physical",
+      "power": 100,
+      "accuracy": 95,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 222,
+      "name": "Magnitude",
+      "type": "Ground",
+      "category": "physical",
+      "power": null,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": false
+    },
+    {
+      "id": 223,
+      "name": "Dynamic Punch",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 100,
+      "accuracy": 50,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 224,
+      "name": "Megahorn",
+      "type": "Bug",
+      "category": "physical",
+      "power": 120,
+      "accuracy": 85,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 225,
+      "name": "Dragon Breath",
+      "type": "Dragon",
+      "category": "special",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 226,
+      "name": "Baton Pass",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 40,
+      "generationOne": false
+    },
+    {
+      "id": 227,
+      "name": "Encore",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 228,
+      "name": "Pursuit",
+      "type": "Dark",
+      "category": "physical",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 229,
+      "name": "Rapid Spin",
+      "type": "Normal",
+      "category": "physical",
+      "power": 20,
+      "accuracy": 100,
+      "pp": 40,
+      "generationOne": false
+    },
+    {
+      "id": 230,
+      "name": "Sweet Scent",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 231,
+      "name": "Iron Tail",
+      "type": "Steel",
+      "category": "physical",
+      "power": 100,
+      "accuracy": 75,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 232,
+      "name": "Metal Claw",
+      "type": "Steel",
+      "category": "physical",
+      "power": 50,
+      "accuracy": 95,
+      "pp": 35,
+      "generationOne": false
+    },
+    {
+      "id": 233,
+      "name": "Vital Throw",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 70,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 234,
+      "name": "Morning Sun",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 235,
+      "name": "Synthesis",
+      "type": "Grass",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 236,
+      "name": "Moonlight",
+      "type": "Fairy",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 237,
+      "name": "Hidden Power",
+      "type": "Normal",
+      "category": "special",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 238,
+      "name": "Cross Chop",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 100,
+      "accuracy": 80,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 239,
+      "name": "Twister",
+      "type": "Dragon",
+      "category": "special",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 240,
+      "name": "Rain Dance",
+      "type": "Water",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 241,
+      "name": "Sunny Day",
+      "type": "Fire",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 242,
+      "name": "Crunch",
+      "type": "Dark",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 243,
+      "name": "Mirror Coat",
+      "type": "Psychic",
+      "category": "special",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 244,
+      "name": "Psych Up",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 245,
+      "name": "Extreme Speed",
+      "type": "Normal",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 246,
+      "name": "Ancient Power",
+      "type": "Rock",
+      "category": "special",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 247,
+      "name": "Shadow Ball",
+      "type": "Ghost",
+      "category": "special",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 248,
+      "name": "Future Sight",
+      "type": "Psychic",
+      "category": "special",
+      "power": 120,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 249,
+      "name": "Rock Smash",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 250,
+      "name": "Whirlpool",
+      "type": "Water",
+      "category": "special",
+      "power": 35,
+      "accuracy": 85,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 251,
+      "name": "Beat Up",
+      "type": "Dark",
+      "category": "physical",
+      "power": null,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 252,
+      "name": "Fake Out",
+      "type": "Normal",
+      "category": "physical",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 253,
+      "name": "Uproar",
+      "type": "Normal",
+      "category": "special",
+      "power": 90,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 254,
+      "name": "Stockpile",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 255,
+      "name": "Spit Up",
+      "type": "Normal",
+      "category": "special",
+      "power": null,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 256,
+      "name": "Swallow",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 257,
+      "name": "Heat Wave",
+      "type": "Fire",
+      "category": "special",
+      "power": 95,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 258,
+      "name": "Hail",
+      "type": "Ice",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 259,
+      "name": "Torment",
+      "type": "Dark",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 260,
+      "name": "Flatter",
+      "type": "Dark",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 261,
+      "name": "Will-O-Wisp",
+      "type": "Fire",
+      "category": "status",
+      "power": null,
+      "accuracy": 85,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 262,
+      "name": "Memento",
+      "type": "Dark",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 263,
+      "name": "Facade",
+      "type": "Normal",
+      "category": "physical",
+      "power": 70,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 264,
+      "name": "Focus Punch",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 150,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 265,
+      "name": "Smelling Salts",
+      "type": "Normal",
+      "category": "physical",
+      "power": 70,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 266,
+      "name": "Follow Me",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 267,
+      "name": "Nature Power",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 268,
+      "name": "Charge",
+      "type": "Electric",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 269,
+      "name": "Taunt",
+      "type": "Dark",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 270,
+      "name": "Helping Hand",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 271,
+      "name": "Trick",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 272,
+      "name": "Role Play",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 273,
+      "name": "Wish",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 274,
+      "name": "Assist",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 275,
+      "name": "Ingrain",
+      "type": "Grass",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 276,
+      "name": "Superpower",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 120,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 277,
+      "name": "Magic Coat",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 278,
+      "name": "Recycle",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 279,
+      "name": "Revenge",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 280,
+      "name": "Brick Break",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 75,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 281,
+      "name": "Yawn",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 282,
+      "name": "Knock Off",
+      "type": "Dark",
+      "category": "physical",
+      "power": 65,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 283,
+      "name": "Endeavor",
+      "type": "Normal",
+      "category": "physical",
+      "power": null,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 284,
+      "name": "Eruption",
+      "type": "Fire",
+      "category": "special",
+      "power": 150,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 285,
+      "name": "Skill Swap",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 286,
+      "name": "Imprison",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 287,
+      "name": "Refresh",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 288,
+      "name": "Grudge",
+      "type": "Ghost",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 289,
+      "name": "Snatch",
+      "type": "Dark",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 290,
+      "name": "Secret Power",
+      "type": "Normal",
+      "category": "physical",
+      "power": 70,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 291,
+      "name": "Dive",
+      "type": "Water",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 292,
+      "name": "Arm Thrust",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 15,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 293,
+      "name": "Camouflage",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 294,
+      "name": "Tail Glow",
+      "type": "Bug",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 295,
+      "name": "Luster Purge",
+      "type": "Psychic",
+      "category": "special",
+      "power": 70,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 296,
+      "name": "Mist Ball",
+      "type": "Psychic",
+      "category": "special",
+      "power": 70,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 297,
+      "name": "Feather Dance",
+      "type": "Fighting",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 298,
+      "name": "Teeter Dance",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 299,
+      "name": "Blaze Kick",
+      "type": "Fire",
+      "category": "physical",
+      "power": 85,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 300,
+      "name": "Mud Sport",
+      "type": "Ground",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 301,
+      "name": "Ice Ball",
+      "type": "Ice",
+      "category": "physical",
+      "power": 30,
+      "accuracy": 90,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 302,
+      "name": "Needle Arm",
+      "type": "Grass",
+      "category": "physical",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 303,
+      "name": "Slack Off",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 304,
+      "name": "Hyper Voice",
+      "type": "Normal",
+      "category": "special",
+      "power": 90,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 305,
+      "name": "Poison Fang",
+      "type": "Poison",
+      "category": "physical",
+      "power": 50,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 306,
+      "name": "Crush Claw",
+      "type": "Normal",
+      "category": "physical",
+      "power": 75,
+      "accuracy": 95,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 307,
+      "name": "Blast Burn",
+      "type": "Fire",
+      "category": "special",
+      "power": 150,
+      "accuracy": 90,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 308,
+      "name": "Hydro Cannon",
+      "type": "Water",
+      "category": "special",
+      "power": 150,
+      "accuracy": 90,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 309,
+      "name": "Meteor Mash",
+      "type": "Steel",
+      "category": "physical",
+      "power": 90,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 310,
+      "name": "Astonish",
+      "type": "Ghost",
+      "category": "physical",
+      "power": 30,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 311,
+      "name": "Weather Ball",
+      "type": "Normal",
+      "category": "special",
+      "power": 50,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 312,
+      "name": "Aromatherapy",
+      "type": "Grass",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 313,
+      "name": "Fake Tears",
+      "type": "Dark",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 314,
+      "name": "Air Cutter",
+      "type": "Fighting",
+      "category": "special",
+      "power": 60,
+      "accuracy": 95,
+      "pp": 25,
+      "generationOne": false
+    },
+    {
+      "id": 315,
+      "name": "Overheat",
+      "type": "Fire",
+      "category": "special",
+      "power": 130,
+      "accuracy": 90,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 316,
+      "name": "Odor Sleuth",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 40,
+      "generationOne": false
+    },
+    {
+      "id": 317,
+      "name": "Rock Tomb",
+      "type": "Rock",
+      "category": "physical",
+      "power": 60,
+      "accuracy": 95,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 318,
+      "name": "Silver Wind",
+      "type": "Bug",
+      "category": "special",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 319,
+      "name": "Metal Sound",
+      "type": "Steel",
+      "category": "status",
+      "power": null,
+      "accuracy": 85,
+      "pp": 40,
+      "generationOne": false
+    },
+    {
+      "id": 320,
+      "name": "Grass Whistle",
+      "type": "Grass",
+      "category": "status",
+      "power": null,
+      "accuracy": 55,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 321,
+      "name": "Tickle",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 322,
+      "name": "Cosmic Power",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 323,
+      "name": "Water Spout",
+      "type": "Water",
+      "category": "special",
+      "power": 150,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 324,
+      "name": "Signal Beam",
+      "type": "Bug",
+      "category": "special",
+      "power": 75,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 325,
+      "name": "Shadow Punch",
+      "type": "Ghost",
+      "category": "physical",
+      "power": 60,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 326,
+      "name": "Extrasensory",
+      "type": "Psychic",
+      "category": "special",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 327,
+      "name": "Sky Uppercut",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 85,
+      "accuracy": 90,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 328,
+      "name": "Sand Tomb",
+      "type": "Ground",
+      "category": "physical",
+      "power": 35,
+      "accuracy": 85,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 329,
+      "name": "Sheer Cold",
+      "type": "Ice",
+      "category": "special",
+      "power": null,
+      "accuracy": 30,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 330,
+      "name": "Muddy Water",
+      "type": "Water",
+      "category": "special",
+      "power": 90,
+      "accuracy": 85,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 331,
+      "name": "Bullet Seed",
+      "type": "Grass",
+      "category": "physical",
+      "power": 25,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": false
+    },
+    {
+      "id": 332,
+      "name": "Aerial Ace",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 60,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 333,
+      "name": "Icicle Spear",
+      "type": "Ice",
+      "category": "physical",
+      "power": 25,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": false
+    },
+    {
+      "id": 334,
+      "name": "Iron Defense",
+      "type": "Steel",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 335,
+      "name": "Block",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 336,
+      "name": "Howl",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 40,
+      "generationOne": false
+    },
+    {
+      "id": 337,
+      "name": "Dragon Claw",
+      "type": "Dragon",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 338,
+      "name": "Frenzy Plant",
+      "type": "Grass",
+      "category": "special",
+      "power": 150,
+      "accuracy": 90,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 339,
+      "name": "Bulk Up",
+      "type": "Fighting",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 340,
+      "name": "Bounce",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 85,
+      "accuracy": 85,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 341,
+      "name": "Mud Shot",
+      "type": "Ground",
+      "category": "special",
+      "power": 55,
+      "accuracy": 95,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 342,
+      "name": "Poison Tail",
+      "type": "Poison",
+      "category": "physical",
+      "power": 50,
+      "accuracy": 100,
+      "pp": 25,
+      "generationOne": false
+    },
+    {
+      "id": 343,
+      "name": "Covet",
+      "type": "Normal",
+      "category": "physical",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 40,
+      "generationOne": false
+    },
+    {
+      "id": 344,
+      "name": "Volt Tackle",
+      "type": "Electric",
+      "category": "physical",
+      "power": 120,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 345,
+      "name": "Magical Leaf",
+      "type": "Grass",
+      "category": "special",
+      "power": 60,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 346,
+      "name": "Water Sport",
+      "type": "Water",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 347,
+      "name": "Calm Mind",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 348,
+      "name": "Leaf Blade",
+      "type": "Grass",
+      "category": "physical",
+      "power": 90,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 349,
+      "name": "Dragon Dance",
+      "type": "Dragon",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 350,
+      "name": "Rock Blast",
+      "type": "Rock",
+      "category": "physical",
+      "power": 25,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 351,
+      "name": "Shock Wave",
+      "type": "Electric",
+      "category": "special",
+      "power": 60,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 352,
+      "name": "Water Pulse",
+      "type": "Water",
+      "category": "special",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 353,
+      "name": "Doom Desire",
+      "type": "Steel",
+      "category": "special",
+      "power": 140,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 354,
+      "name": "Psycho Boost",
+      "type": "Psychic",
+      "category": "special",
+      "power": 140,
+      "accuracy": 90,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 355,
+      "name": "Roost",
+      "type": "Fighting",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 356,
+      "name": "Gravity",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 357,
+      "name": "Miracle Eye",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 40,
+      "generationOne": false
+    },
+    {
+      "id": 358,
+      "name": "Wake-Up Slap",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 70,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 359,
+      "name": "Hammer Arm",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 100,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 360,
+      "name": "Gyro Ball",
+      "type": "Steel",
+      "category": "physical",
+      "power": null,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 361,
+      "name": "Healing Wish",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 362,
+      "name": "Brine",
+      "type": "Water",
+      "category": "special",
+      "power": 65,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 363,
+      "name": "Natural Gift",
+      "type": "Normal",
+      "category": "physical",
+      "power": null,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 364,
+      "name": "Feint",
+      "type": "Normal",
+      "category": "physical",
+      "power": 50,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 365,
+      "name": "Pluck",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 366,
+      "name": "Tailwind",
+      "type": "Fighting",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 30,
+      "generationOne": false
+    },
+    {
+      "id": 367,
+      "name": "Acupressure",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 30,
+      "generationOne": false
+    },
+    {
+      "id": 368,
+      "name": "Metal Burst",
+      "type": "Steel",
+      "category": "physical",
+      "power": null,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 369,
+      "name": "U-turn",
+      "type": "Bug",
+      "category": "physical",
+      "power": 70,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 370,
+      "name": "Close Combat",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 120,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 371,
+      "name": "Payback",
+      "type": "Dark",
+      "category": "physical",
+      "power": 50,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 372,
+      "name": "Assurance",
+      "type": "Dark",
+      "category": "physical",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 373,
+      "name": "Embargo",
+      "type": "Dark",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 374,
+      "name": "Fling",
+      "type": "Dark",
+      "category": "physical",
+      "power": null,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 375,
+      "name": "Psycho Shift",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 376,
+      "name": "Trump Card",
+      "type": "Normal",
+      "category": "special",
+      "power": null,
+      "accuracy": null,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 377,
+      "name": "Heal Block",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 378,
+      "name": "Wring Out",
+      "type": "Normal",
+      "category": "special",
+      "power": null,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 379,
+      "name": "Power Trick",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 380,
+      "name": "Gastro Acid",
+      "type": "Poison",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 381,
+      "name": "Lucky Chant",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 30,
+      "generationOne": false
+    },
+    {
+      "id": 382,
+      "name": "Me First",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 383,
+      "name": "Copycat",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 384,
+      "name": "Power Swap",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 385,
+      "name": "Guard Swap",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 386,
+      "name": "Punishment",
+      "type": "Dark",
+      "category": "physical",
+      "power": null,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 387,
+      "name": "Last Resort",
+      "type": "Normal",
+      "category": "physical",
+      "power": 140,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 388,
+      "name": "Worry Seed",
+      "type": "Grass",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 389,
+      "name": "Sucker Punch",
+      "type": "Dark",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 390,
+      "name": "Toxic Spikes",
+      "type": "Poison",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 391,
+      "name": "Heart Swap",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 392,
+      "name": "Aqua Ring",
+      "type": "Water",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 393,
+      "name": "Magnet Rise",
+      "type": "Electric",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 394,
+      "name": "Flare Blitz",
+      "type": "Fire",
+      "category": "physical",
+      "power": 120,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 395,
+      "name": "Force Palm",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 396,
+      "name": "Aura Sphere",
+      "type": "Fighting",
+      "category": "special",
+      "power": 80,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 397,
+      "name": "Rock Polish",
+      "type": "Rock",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 398,
+      "name": "Poison Jab",
+      "type": "Poison",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 399,
+      "name": "Dark Pulse",
+      "type": "Dark",
+      "category": "special",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 400,
+      "name": "Night Slash",
+      "type": "Dark",
+      "category": "physical",
+      "power": 70,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 401,
+      "name": "Aqua Tail",
+      "type": "Water",
+      "category": "physical",
+      "power": 90,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 402,
+      "name": "Seed Bomb",
+      "type": "Grass",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 403,
+      "name": "Air Slash",
+      "type": "Fighting",
+      "category": "special",
+      "power": 75,
+      "accuracy": 95,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 404,
+      "name": "X-Scissor",
+      "type": "Bug",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 405,
+      "name": "Bug Buzz",
+      "type": "Bug",
+      "category": "special",
+      "power": 90,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 406,
+      "name": "Dragon Pulse",
+      "type": "Dragon",
+      "category": "special",
+      "power": 85,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 407,
+      "name": "Dragon Rush",
+      "type": "Dragon",
+      "category": "physical",
+      "power": 100,
+      "accuracy": 75,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 408,
+      "name": "Power Gem",
+      "type": "Rock",
+      "category": "special",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 409,
+      "name": "Drain Punch",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 75,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 410,
+      "name": "Vacuum Wave",
+      "type": "Fighting",
+      "category": "special",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": false
+    },
+    {
+      "id": 411,
+      "name": "Focus Blast",
+      "type": "Fighting",
+      "category": "special",
+      "power": 120,
+      "accuracy": 70,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 412,
+      "name": "Energy Ball",
+      "type": "Grass",
+      "category": "special",
+      "power": 90,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 413,
+      "name": "Brave Bird",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 120,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 414,
+      "name": "Earth Power",
+      "type": "Ground",
+      "category": "special",
+      "power": 90,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 415,
+      "name": "Switcheroo",
+      "type": "Dark",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 416,
+      "name": "Giga Impact",
+      "type": "Normal",
+      "category": "physical",
+      "power": 150,
+      "accuracy": 90,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 417,
+      "name": "Nasty Plot",
+      "type": "Dark",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 418,
+      "name": "Bullet Punch",
+      "type": "Steel",
+      "category": "physical",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": false
+    },
+    {
+      "id": 419,
+      "name": "Avalanche",
+      "type": "Ice",
+      "category": "physical",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 420,
+      "name": "Ice Shard",
+      "type": "Ice",
+      "category": "physical",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": false
+    },
+    {
+      "id": 421,
+      "name": "Shadow Claw",
+      "type": "Ghost",
+      "category": "physical",
+      "power": 70,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 422,
+      "name": "Thunder Fang",
+      "type": "Electric",
+      "category": "physical",
+      "power": 65,
+      "accuracy": 95,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 423,
+      "name": "Ice Fang",
+      "type": "Ice",
+      "category": "physical",
+      "power": 65,
+      "accuracy": 95,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 424,
+      "name": "Fire Fang",
+      "type": "Fire",
+      "category": "physical",
+      "power": 65,
+      "accuracy": 95,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 425,
+      "name": "Shadow Sneak",
+      "type": "Ghost",
+      "category": "physical",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": false
+    },
+    {
+      "id": 426,
+      "name": "Mud Bomb",
+      "type": "Ground",
+      "category": "special",
+      "power": 65,
+      "accuracy": 85,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 427,
+      "name": "Psycho Cut",
+      "type": "Psychic",
+      "category": "physical",
+      "power": 70,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 428,
+      "name": "Zen Headbutt",
+      "type": "Psychic",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 90,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 429,
+      "name": "Mirror Shot",
+      "type": "Steel",
+      "category": "special",
+      "power": 65,
+      "accuracy": 85,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 430,
+      "name": "Flash Cannon",
+      "type": "Steel",
+      "category": "special",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 431,
+      "name": "Rock Climb",
+      "type": "Normal",
+      "category": "physical",
+      "power": 90,
+      "accuracy": 85,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 432,
+      "name": "Defog",
+      "type": "Fighting",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 433,
+      "name": "Trick Room",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 434,
+      "name": "Draco Meteor",
+      "type": "Dragon",
+      "category": "special",
+      "power": 130,
+      "accuracy": 90,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 435,
+      "name": "Discharge",
+      "type": "Electric",
+      "category": "special",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 436,
+      "name": "Lava Plume",
+      "type": "Fire",
+      "category": "special",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 437,
+      "name": "Leaf Storm",
+      "type": "Grass",
+      "category": "special",
+      "power": 130,
+      "accuracy": 90,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 438,
+      "name": "Power Whip",
+      "type": "Grass",
+      "category": "physical",
+      "power": 120,
+      "accuracy": 85,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 439,
+      "name": "Rock Wrecker",
+      "type": "Rock",
+      "category": "physical",
+      "power": 150,
+      "accuracy": 90,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 440,
+      "name": "Cross Poison",
+      "type": "Poison",
+      "category": "physical",
+      "power": 70,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 441,
+      "name": "Gunk Shot",
+      "type": "Poison",
+      "category": "physical",
+      "power": 120,
+      "accuracy": 80,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 442,
+      "name": "Iron Head",
+      "type": "Steel",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 443,
+      "name": "Magnet Bomb",
+      "type": "Steel",
+      "category": "physical",
+      "power": 60,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 444,
+      "name": "Stone Edge",
+      "type": "Rock",
+      "category": "physical",
+      "power": 100,
+      "accuracy": 80,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 445,
+      "name": "Captivate",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 446,
+      "name": "Stealth Rock",
+      "type": "Rock",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 447,
+      "name": "Grass Knot",
+      "type": "Grass",
+      "category": "special",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 448,
+      "name": "Chatter",
+      "type": "Fighting",
+      "category": "special",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 449,
+      "name": "Judgment",
+      "type": "Normal",
+      "category": "special",
+      "power": 100,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 450,
+      "name": "Bug Bite",
+      "type": "Bug",
+      "category": "physical",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 451,
+      "name": "Charge Beam",
+      "type": "Electric",
+      "category": "special",
+      "power": 50,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 452,
+      "name": "Wood Hammer",
+      "type": "Grass",
+      "category": "physical",
+      "power": 120,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 453,
+      "name": "Aqua Jet",
+      "type": "Water",
+      "category": "physical",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 454,
+      "name": "Attack Order",
+      "type": "Bug",
+      "category": "physical",
+      "power": 90,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 455,
+      "name": "Defend Order",
+      "type": "Bug",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 456,
+      "name": "Heal Order",
+      "type": "Bug",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 457,
+      "name": "Head Smash",
+      "type": "Rock",
+      "category": "physical",
+      "power": 150,
+      "accuracy": 80,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 458,
+      "name": "Double Hit",
+      "type": "Normal",
+      "category": "physical",
+      "power": 35,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 459,
+      "name": "Roar of Time",
+      "type": "Dragon",
+      "category": "special",
+      "power": 150,
+      "accuracy": 90,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 460,
+      "name": "Spacial Rend",
+      "type": "Dragon",
+      "category": "special",
+      "power": 100,
+      "accuracy": 95,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 461,
+      "name": "Lunar Dance",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 462,
+      "name": "Crush Grip",
+      "type": "Normal",
+      "category": "physical",
+      "power": null,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 463,
+      "name": "Magma Storm",
+      "type": "Fire",
+      "category": "special",
+      "power": 120,
+      "accuracy": 75,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 464,
+      "name": "Dark Void",
+      "type": "Dark",
+      "category": "status",
+      "power": null,
+      "accuracy": 80,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 465,
+      "name": "Seed Flare",
+      "type": "Grass",
+      "category": "special",
+      "power": 120,
+      "accuracy": 85,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 466,
+      "name": "Ominous Wind",
+      "type": "Ghost",
+      "category": "special",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 467,
+      "name": "Shadow Force",
+      "type": "Ghost",
+      "category": "physical",
+      "power": 120,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 468,
+      "name": "Hone Claws",
+      "type": "Dark",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 469,
+      "name": "Wide Guard",
+      "type": "Rock",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 470,
+      "name": "Guard Split",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 471,
+      "name": "Power Split",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 472,
+      "name": "Wonder Room",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 473,
+      "name": "Psyshock",
+      "type": "Psychic",
+      "category": "special",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 474,
+      "name": "Venoshock",
+      "type": "Poison",
+      "category": "special",
+      "power": 65,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 475,
+      "name": "Autotomize",
+      "type": "Steel",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 476,
+      "name": "Rage Powder",
+      "type": "Bug",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 477,
+      "name": "Telekinesis",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 478,
+      "name": "Magic Room",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 479,
+      "name": "Smack Down",
+      "type": "Rock",
+      "category": "physical",
+      "power": 50,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 480,
+      "name": "Storm Throw",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 481,
+      "name": "Flame Burst",
+      "type": "Fire",
+      "category": "special",
+      "power": 70,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 482,
+      "name": "Sludge Wave",
+      "type": "Poison",
+      "category": "special",
+      "power": 95,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 483,
+      "name": "Quiver Dance",
+      "type": "Bug",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 484,
+      "name": "Heavy Slam",
+      "type": "Steel",
+      "category": "physical",
+      "power": null,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 485,
+      "name": "Synchronoise",
+      "type": "Psychic",
+      "category": "special",
+      "power": 120,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 486,
+      "name": "Electro Ball",
+      "type": "Electric",
+      "category": "special",
+      "power": null,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 487,
+      "name": "Soak",
+      "type": "Water",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 488,
+      "name": "Flame Charge",
+      "type": "Fire",
+      "category": "physical",
+      "power": 50,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 489,
+      "name": "Coil",
+      "type": "Poison",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 490,
+      "name": "Low Sweep",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 65,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 491,
+      "name": "Acid Spray",
+      "type": "Poison",
+      "category": "special",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 492,
+      "name": "Foul Play",
+      "type": "Dark",
+      "category": "physical",
+      "power": 95,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 493,
+      "name": "Simple Beam",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 494,
+      "name": "Entrainment",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 495,
+      "name": "After You",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 496,
+      "name": "Round",
+      "type": "Normal",
+      "category": "special",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 497,
+      "name": "Echoed Voice",
+      "type": "Normal",
+      "category": "special",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 498,
+      "name": "Chip Away",
+      "type": "Normal",
+      "category": "physical",
+      "power": 70,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 499,
+      "name": "Clear Smog",
+      "type": "Poison",
+      "category": "special",
+      "power": 50,
+      "accuracy": null,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 500,
+      "name": "Stored Power",
+      "type": "Psychic",
+      "category": "special",
+      "power": 20,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 501,
+      "name": "Quick Guard",
+      "type": "Fighting",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 502,
+      "name": "Ally Switch",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 503,
+      "name": "Scald",
+      "type": "Water",
+      "category": "special",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 504,
+      "name": "Shell Smash",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 505,
+      "name": "Heal Pulse",
+      "type": "Psychic",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 506,
+      "name": "Hex",
+      "type": "Ghost",
+      "category": "special",
+      "power": 65,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 507,
+      "name": "Sky Drop",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 508,
+      "name": "Shift Gear",
+      "type": "Steel",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 509,
+      "name": "Circle Throw",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 60,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 510,
+      "name": "Incinerate",
+      "type": "Fire",
+      "category": "special",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 511,
+      "name": "Quash",
+      "type": "Dark",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 512,
+      "name": "Acrobatics",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 55,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 513,
+      "name": "Reflect Type",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 514,
+      "name": "Retaliate",
+      "type": "Normal",
+      "category": "physical",
+      "power": 70,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 515,
+      "name": "Final Gambit",
+      "type": "Fighting",
+      "category": "special",
+      "power": null,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 516,
+      "name": "Bestow",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 517,
+      "name": "Inferno",
+      "type": "Fire",
+      "category": "special",
+      "power": 100,
+      "accuracy": 50,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 518,
+      "name": "Water Pledge",
+      "type": "Water",
+      "category": "special",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 519,
+      "name": "Fire Pledge",
+      "type": "Fire",
+      "category": "special",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 520,
+      "name": "Grass Pledge",
+      "type": "Grass",
+      "category": "special",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 521,
+      "name": "Volt Switch",
+      "type": "Electric",
+      "category": "special",
+      "power": 70,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 522,
+      "name": "Struggle Bug",
+      "type": "Bug",
+      "category": "special",
+      "power": 50,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 523,
+      "name": "Bulldoze",
+      "type": "Ground",
+      "category": "physical",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 524,
+      "name": "Frost Breath",
+      "type": "Ice",
+      "category": "special",
+      "power": 60,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 525,
+      "name": "Dragon Tail",
+      "type": "Dragon",
+      "category": "physical",
+      "power": 60,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 526,
+      "name": "Work Up",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 30,
+      "generationOne": false
+    },
+    {
+      "id": 527,
+      "name": "Electroweb",
+      "type": "Electric",
+      "category": "special",
+      "power": 55,
+      "accuracy": 95,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 528,
+      "name": "Wild Charge",
+      "type": "Electric",
+      "category": "physical",
+      "power": 90,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 529,
+      "name": "Drill Run",
+      "type": "Ground",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 95,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 530,
+      "name": "Dual Chop",
+      "type": "Dragon",
+      "category": "physical",
+      "power": 40,
+      "accuracy": 90,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 531,
+      "name": "Heart Stamp",
+      "type": "Psychic",
+      "category": "physical",
+      "power": 60,
+      "accuracy": 100,
+      "pp": 25,
+      "generationOne": false
+    },
+    {
+      "id": 532,
+      "name": "Horn Leech",
+      "type": "Grass",
+      "category": "physical",
+      "power": 75,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 533,
+      "name": "Sacred Sword",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 90,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 534,
+      "name": "Razor Shell",
+      "type": "Water",
+      "category": "physical",
+      "power": 75,
+      "accuracy": 95,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 535,
+      "name": "Heat Crash",
+      "type": "Fire",
+      "category": "physical",
+      "power": null,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 536,
+      "name": "Leaf Tornado",
+      "type": "Grass",
+      "category": "special",
+      "power": 65,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 537,
+      "name": "Steamroller",
+      "type": "Bug",
+      "category": "physical",
+      "power": 65,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 538,
+      "name": "Cotton Guard",
+      "type": "Grass",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 539,
+      "name": "Night Daze",
+      "type": "Dark",
+      "category": "special",
+      "power": 85,
+      "accuracy": 95,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 540,
+      "name": "Psystrike",
+      "type": "Psychic",
+      "category": "special",
+      "power": 100,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 541,
+      "name": "Tail Slap",
+      "type": "Normal",
+      "category": "physical",
+      "power": 25,
+      "accuracy": 85,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 542,
+      "name": "Hurricane",
+      "type": "Fighting",
+      "category": "special",
+      "power": 120,
+      "accuracy": 70,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 543,
+      "name": "Head Charge",
+      "type": "Normal",
+      "category": "physical",
+      "power": 120,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 544,
+      "name": "Gear Grind",
+      "type": "Steel",
+      "category": "physical",
+      "power": 50,
+      "accuracy": 85,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 545,
+      "name": "Searing Shot",
+      "type": "Fire",
+      "category": "special",
+      "power": 100,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 546,
+      "name": "Techno Blast",
+      "type": "Normal",
+      "category": "special",
+      "power": 85,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 547,
+      "name": "Relic Song",
+      "type": "Normal",
+      "category": "special",
+      "power": 75,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 548,
+      "name": "Secret Sword",
+      "type": "Fighting",
+      "category": "special",
+      "power": 85,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 549,
+      "name": "Glaciate",
+      "type": "Ice",
+      "category": "special",
+      "power": 65,
+      "accuracy": 95,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 550,
+      "name": "Bolt Strike",
+      "type": "Electric",
+      "category": "physical",
+      "power": 130,
+      "accuracy": 85,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 551,
+      "name": "Blue Flare",
+      "type": "Fire",
+      "category": "special",
+      "power": 130,
+      "accuracy": 85,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 552,
+      "name": "Fiery Dance",
+      "type": "Fire",
+      "category": "special",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 553,
+      "name": "Freeze Shock",
+      "type": "Ice",
+      "category": "physical",
+      "power": 140,
+      "accuracy": 90,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 554,
+      "name": "Ice Burn",
+      "type": "Ice",
+      "category": "special",
+      "power": 140,
+      "accuracy": 90,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 555,
+      "name": "Snarl",
+      "type": "Dark",
+      "category": "special",
+      "power": 55,
+      "accuracy": 95,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 556,
+      "name": "Icicle Crash",
+      "type": "Ice",
+      "category": "physical",
+      "power": 85,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 557,
+      "name": "V-create",
+      "type": "Fire",
+      "category": "physical",
+      "power": 180,
+      "accuracy": 95,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 558,
+      "name": "Fusion Flare",
+      "type": "Fire",
+      "category": "special",
+      "power": 100,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 559,
+      "name": "Fusion Bolt",
+      "type": "Electric",
+      "category": "physical",
+      "power": 100,
+      "accuracy": 100,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 560,
+      "name": "Flying Press",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 95,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 561,
+      "name": "Mat Block",
+      "type": "Fighting",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 562,
+      "name": "Belch",
+      "type": "Poison",
+      "category": "special",
+      "power": 120,
+      "accuracy": 90,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 563,
+      "name": "Rototiller",
+      "type": "Ground",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 564,
+      "name": "Sticky Web",
+      "type": "Bug",
+      "category": "physical",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 565,
+      "name": "Fell Stinger",
+      "type": "Bug",
+      "category": "physical",
+      "power": 30,
+      "accuracy": 100,
+      "pp": 25,
+      "generationOne": false
+    },
+    {
+      "id": 566,
+      "name": "Phantom Force",
+      "type": "Ghost",
+      "category": "physical",
+      "power": 90,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 567,
+      "name": "Trick-or-Treat",
+      "type": "Ghost",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 568,
+      "name": "Noble Roar",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": false
+    },
+    {
+      "id": 569,
+      "name": "Ion Deluge",
+      "type": "Electric",
+      "category": "status",
+      "power": null,
+      "accuracy": 25,
+      "pp": 25,
+      "generationOne": false
+    },
+    {
+      "id": 570,
+      "name": "Parabolic Charge",
+      "type": "Electric",
+      "category": "special",
+      "power": 50,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 571,
+      "name": "Forest's Curse",
+      "type": "Grass",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 572,
+      "name": "Petal Blizzard",
+      "type": "Grass",
+      "category": "physical",
+      "power": 90,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 573,
+      "name": "Freeze-Dry",
+      "type": "Ice",
+      "category": "special",
+      "power": 70,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 574,
+      "name": "Disarming Voice",
+      "type": "Fairy",
+      "category": "special",
+      "power": 40,
+      "accuracy": null,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 575,
+      "name": "Parting Shot",
+      "type": "Dark",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 576,
+      "name": "Topsy-Turvy",
+      "type": "Dark",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 577,
+      "name": "Draining Kiss",
+      "type": "Fairy",
+      "category": "special",
+      "power": 50,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 578,
+      "name": "Crafty Shield",
+      "type": "Fairy",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 579,
+      "name": "Flower Shield",
+      "type": "Fairy",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 580,
+      "name": "Grassy Terrain",
+      "type": "Grass",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 581,
+      "name": "Misty Terrain",
+      "type": "Fairy",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 582,
+      "name": "Electrify",
+      "type": "Electric",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 583,
+      "name": "Play Rough",
+      "type": "Fairy",
+      "category": "physical",
+      "power": 90,
+      "accuracy": 90,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 584,
+      "name": "Fairy Wind",
+      "type": "Fairy",
+      "category": "special",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": false
+    },
+    {
+      "id": 585,
+      "name": "Moonblast",
+      "type": "Fairy",
+      "category": "special",
+      "power": 95,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 586,
+      "name": "Boomburst",
+      "type": "Normal",
+      "category": "special",
+      "power": 140,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 587,
+      "name": "Fairy Lock",
+      "type": "Fairy",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 588,
+      "name": "King's Shield",
+      "type": "Steel",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 589,
+      "name": "Play Nice",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 590,
+      "name": "Confide",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 594,
+      "name": "Water Shuriken",
+      "type": "Water",
+      "category": "physical",
+      "power": 15,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 595,
+      "name": "Mystical Fire",
+      "type": "Fire",
+      "category": "special",
+      "power": 65,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 596,
+      "name": "Spiky Shield",
+      "type": "Grass",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 597,
+      "name": "Aromatic Mist",
+      "type": "Fairy",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 598,
+      "name": "Eerie Impulse",
+      "type": "Electric",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 15,
+      "generationOne": false
+    },
+    {
+      "id": 599,
+      "name": "Venom Drench",
+      "type": "Poison",
+      "category": "physical",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 600,
+      "name": "Powder",
+      "type": "Bug",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 601,
+      "name": "Geomancy",
+      "type": "Fairy",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 602,
+      "name": "Magnetic Flux",
+      "type": "Electric",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 603,
+      "name": "Happy Hour",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 30,
+      "generationOne": false
+    },
+    {
+      "id": 604,
+      "name": "Electric Terrain",
+      "type": "Electric",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 605,
+      "name": "Dazzling Gleam",
+      "type": "Fairy",
+      "category": "special",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 606,
+      "name": "Celebration",
+      "type": "Normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 40,
+      "generationOne": false
+    },
+    {
+      "id": 608,
+      "name": "Baby-Doll Eyes",
+      "type": "Fairy",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": false
+    },
+    {
+      "id": 609,
+      "name": "Nuzzle",
+      "type": "Electric",
+      "category": "physical",
+      "power": 20,
+      "accuracy": 100,
+      "pp": 20,
+      "generationOne": false
+    },
+    {
+      "id": 611,
+      "name": "Infestation",
+      "type": "Bug",
+      "category": "special",
+      "power": 20,
+      "accuracy": 100,
+      "pp": 35,
+      "generationOne": false
+    },
+    {
+      "id": 612,
+      "name": "Power-Up Punch",
+      "type": "Fighting",
+      "category": "physical",
+      "power": 40,
+      "accuracy": 100,
+      "pp": 30,
+      "generationOne": false
+    },
+    {
+      "id": 613,
+      "name": "Oblivion Wing",
+      "type": "Fighting",
+      "category": "special",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 616,
+      "name": "Land's Wrath",
+      "type": "Ground",
+      "category": "physical",
+      "power": 90,
+      "accuracy": 100,
+      "pp": 10,
+      "generationOne": false
+    },
+    {
+      "id": 617,
+      "name": "Diamond Storm",
+      "type": "Rock",
+      "category": "physical",
+      "power": 100,
+      "accuracy": 95,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 618,
+      "name": "Hyperspace Hole",
+      "type": "Psychic",
+      "category": "special",
+      "power": 80,
+      "accuracy": null,
+      "pp": 5,
+      "generationOne": false
+    },
+    {
+      "id": 619,
+      "name": "Steam Eruption",
+      "type": "Water",
+      "category": "special",
+      "power": 110,
+      "accuracy": 95,
+      "pp": 5,
+      "generationOne": false
+    }
+  ]
+}
