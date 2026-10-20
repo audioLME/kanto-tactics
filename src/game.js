@@ -35,6 +35,7 @@ function save(){
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function number3(id){return String(id).padStart(3,"0");}
 function species(id){return data.pokemonById.get(Number(id));}
+function spriteUrl(id,dir="down"){const p=species(id);if(!p)return "";return "https://raw.githubusercontent.com/teobz/pkmn-hgss-animated-overworld-sprites/main/APNG/by-variant/regular/"+p.spriteFolder+"/"+dir+".png";}
 function move(id){return data.movesById.get(Number(id));}
 function area(id){return data.areasById.get(id);}
 function curEncounter(){return run&&run.currentEncounter;}
