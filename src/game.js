@@ -1,0 +1,816 @@
+import {
+  COLS, ROWS, TILE, uid, capacityForBadges, createCreature, addExperience,
+  typeEffectiveness, calculateDamage, moveEffect, isSelfMove, affectedTiles,
+  createMap, canStand, occupied, reachableMap, directionTo, applyStage, stageMultiplier
+} from "./core.js";
+
+const SAVE_KEY = "kanto-tactics-save-v1";
+const STARTER_IDS = [1,4,7,25,133,16,37,43,74,66,63,129,39,52,58,60,69,81,92,129,133,147];
+const BOSS = {
+  10:{kind:"gym",name:"Brock",role:"Pewter Gym Leader",badge:"Boulder",type:"Rock",area:"brock-gym",team:[74,95,111],rule:"Stonewall · boulders and tight lanes reward careful positioning."},
+  20:{kind:"gym",name:"Misty",role:"Cerulean Gym Leader",badge:"Cascade",type:"Water",area:"misty-gym",team:[120,116,121],rule:"Tidal lanes · Water and Flying Pokémon cross water tiles freely."},
+  30:{kind:"gym",name:"Lt. Surge",role:"Vermilion Gym Leader",badge:"Thunder",type:"Electric",area:"surge-gym",team:[100,25,26],rule:"Fast pressure · Ground attacks punish Electric types."},
+  40:{kind:"gym",name:"Erika",role:"Celadon Gym Leader",badge:"Rainbow",type:"Grass",area:"erika-gym",team:[114,70,45,71],rule:"Tall grass · Grass Pokémon ignore tall-grass accuracy penalties."},
+  50:{kind:"gym",name:"Koga",role:"Fuchsia Gym Leader",badge:"Soul",type:"Poison",area:"koga-gym",team:[109,89,110,24,42],rule:"Toxic field · status and accuracy control can turn the tide."},
+  60:{kind:"gym",name:"Sabrina",role:"Saffron Gym Leader",badge:"Marsh",type:"Psychic",area:"celadon-garden",team:[64,122,65,63,96],rule:"Mind games · stat stages and status moves matter here."},
+  70:{kind:"gym",name:"Blaine",role:"Cinnabar Gym Leader",badge:"Volcano",type:"Fire",area:"cinnabar-coast",team:[58,77,78,59,126,136],rule:"Hot ground blocks movement. Keep an escape lane open."},
+  80:{kind:"gym",name:"Giovanni",role:"Viridian Gym Leader",badge:"Earth",type:"Ground",area:"pewter-outskirts",team:[111,51,34,31,112,28],rule:"Ground control · protect your team from heavy physical attacks."},
+  90:{kind:"elite",name:"Lorelei",role:"Elite Four · I",type:"Ice",area:"seafoam-cavern",team:[87,91,80,124,131,144],rule:"The League begins. Team limits are now six."},
+  100:{kind:"elite",name:"Bruno",role:"Elite Four · II",type:"Fighting",area:"mt-moon-cavern",team:[95,106,107,68,95,57],rule:"Heavy hitters punish careless clustering."},
+  110:{kind:"elite",name:"Agatha",role:"Elite Four · III",type:"Ghost",area:"lavender-path",team:[94,42,93,24,94,109],rule:"Status and long-range attacks test your remaining resources."},
+  120:{kind:"elite",name:"Lance",role:"Elite Four · IV",type:"Dragon",area:"seafoam-shore",team:[130,148,148,142,149,149],rule:"The final League leader. Prepare a balanced six-Pokémon squad."},
+  130:{kind:"champion",name:"Blue",role:"Pokémon League Champion",type:"Mixed",area:"pokemon-mansion",team:[18,65,112,59,103,9],rule:"The final battle. Victory completes the run."}
+};
+const BADGES = [["Boulder","Rock"],["Cascade","Water"],["Thunder","Electric"],["Rainbow","Grass"],["Soul","Poison"],["Marsh","Psychic"],["Volcano","Fire"],["Earth","Ground"]];
+const app=document.getElementById("app"),toastEl=document.getElementById("toast");
+let data=null,screen="menu",store=loadStore(),run=store.run,starterIds=[1,4,7],starterQuery="",dexQuery="",toastTimer=0,aiToken=0;
+function loadStore(){
+  try{const x=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");if(x&&x.version===1){x.profile=x.profile||{};x.profile.runs=x.profile.runs||0;x.profile.wins=x.profile.wins||0;x.profile.bestEncounter=x.profile.bestEncounter||0;x.profile.caught=x.profile.caught||{};x.profile.seen=x.profile.seen||{};return x;}}catch(e){console.warn("Save load failed",e);}
+  return {version:1,profile:{runs:0,wins:0,bestEncounter:0,caught:{},seen:{}},run:null};
+}
+function save(){
+  store.run=run;
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(store));}catch(e){console.error(e);notify("Could not save. Browser storage may be full.");}
+}
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function number3(id){return String(id).padStart(3,"0");}
+function species(id){return data.pokemonById.get(Number(id));}
+function move(id){return data.movesById.get(Number(id));}
+function area(id){return data.areasById.get(id);}
+function curEncounter(){return run&&run.currentEncounter;}
+function battle(){return run&&run.battle;}
+function activeMon(){const b=battle();return b&&b.mons.find(m=>m.uid===b.activeId&&m.hp>0);}
+function cap(){return capacityForBadges(run?run.badges.length:0);}
+function avgLevel(){const p=run?run.party.filter(m=>m.level>0):[];return p.length?Math.round(p.reduce((s,m)=>s+m.level,0)/p.length):5;}
+function currentArea(){const e=curEncounter();return e?(area(e.areaId)||data.areas[0]):data.areas[0];}
+function showSprite(id,dir,cls){
+  const p=species(id);if(!p)return "";
+  return '<img class="'+(cls||"mon-art")+'" src="https://raw.githubusercontent.com/teobz/pkmn-hgss-animated-overworld-sprites/main/APNG/by-variant/regular/'+esc(p.spriteFolder)+'/'+esc(dir||"down")+'.png" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">';
+}
+function pills(types){return '<div class="type-row">'+types.map(t=>'<span class="type type-'+esc(t)+'">'+esc(t)+'</span>').join("")+'</div>';}
+function notify(s){toastEl.textContent=s;toastEl.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove("show"),2500);}
+function wait(ms){return new Promise(r=>setTimeout(r,ms));}
+function rand(a){return a[Math.floor(Math.random()*a.length)];}
+function maxSpeciesFor(no){return Math.max(24,Math.min(151,24+Math.floor(no*1.12)));}
+function randomSpecies(max){return Math.floor(Math.random()*Math.max(1,Math.min(151,max)))+1;}
+function uniqueSpecies(n,max){const out=[];while(out.length<n){const id=randomSpecies(max);if(!out.includes(id))out.push(id);}return out;}
+function withPanel(title,body){return '<section class="panel"><div class="panel-head"><h2>'+title+'</h2></div><div class="panel-body">'+body+'</div></section>';}
+function makeRun(starters){
+  const party=starters.map(id=>createCreature(id,5,data,0));
+  starters.forEach(id=>{store.profile.caught[id]=true;store.profile.seen[id]=true;});
+  store.profile.runs++;
+  return {id:uid("run"),seed:Math.floor(Math.random()*2147483647),status:"active",encounterCount:0,badges:[],leagueWins:[],party,reserve:[],money:180,items:{potion:3,revive:1},relics:[],currentEncounter:null,battle:null,summary:{wins:0,captures:0,wild:0,trainers:0,specials:0,coinsEarned:0}};
+}
+function bossAt(n){return BOSS[n]||null;}
+function encounterLabel(n){
+  if(n===130)return "CHAMPION";
+  if(n>=90&&n<=120&&n%10===0)return "ELITE FOUR";
+  if(n<=80&&n%10===0)return "GYM LEADER";
+  return "ENCOUNTER "+n;
+}
+function nextArea(no,boss){return boss&&area(boss.area)?area(boss.area):data.areas[(no-1)%data.areas.length];}
+function genEvent(no){
+  const roll=Math.random(),type=roll<.34?"shop":roll<.67?"trader":"capture",max=maxSpeciesFor(no),event={type};
+  if(type==="capture")event.offers=uniqueSpecies(3,max);
+  if(type==="trader")event.offers=uniqueSpecies(2,max);
+  if(type==="shop")event.stock=[
+    {id:"potion",name:"Potion",price:30,desc:"Heal the active Pokémon by 40% of maximum HP during its turn."},
+    {id:"revive",name:"Revive",price:65,desc:"Revive a fainted party Pokémon at 35% HP between encounters."},
+    {id:"relic",name:"Tactical Charm",price:95,desc:"A permanent run relic that adds 8% damage to attacks."}
+  ];
+  return event;
+}
+function createNextEncounter(){
+  if(!run||run.status!=="active")return;
+  if(!run.party.some(m=>m.hp>0)){
+    if(run.reserve.some(m=>m.hp>0)){notify("Your active party is down. Swap a healthy reserve Pokémon in first.");render();return;}
+    run.status="dead";save();screen="run";render();return;
+  }
+  const no=run.encounterCount+1;
+  if(no>130){run.status="won";save();render();return;}
+  const boss=bossAt(no),max=maxSpeciesFor(no);
+  let kind,event=null;
+  if(boss)kind=boss.kind;
+  else{
+    const r=Math.random();
+    kind=r<.53?"wild":r<.83?"trainer":"special";
+    if(kind==="special")event=genEvent(no);
+  }
+  const chosenArea=nextArea(no,boss);
+  run.encounterCount=no;
+  run.currentEncounter={number:no,kind,areaId:chosenArea.id,boss:boss?boss.name:null,event,stage:kind==="special"?"event":"battle",resolved:false};
+  if(kind==="special"){
+    run.summary.specials++;
+    event.offers?.forEach(id=>{store.profile.seen[id]=true;});
+    save();screen="run";render();
+  }else{
+    run.battle=createBattle(run.currentEncounter,boss);
+    if(!run.battle){run.status="dead";save();render();return;}
+    save();screen="run";render();resumeBattle();
+  }
+}
+function randomSpawn(map,side,mons,mon){
+  const list=[];
+  for(let y=1;y<ROWS-1;y++)for(let x=0;x<COLS;x++){
+    if(side==="left"&&x<3||side==="right"&&x>=COLS-3){
+      if(!occupied(mons,x,y,null)&&canStand(map.cells[y][x],mon))list.push([x,y]);
+    }
+  }
+  return list.length?rand(list):[side==="left"?1:COLS-2,Math.max(1,Math.min(ROWS-2,Math.floor(ROWS/2)+(mons.length%3)-1))];
+}
+function enemyLevel(no,boss){return Math.max(4,Math.min(48,avgLevel()+(boss?2:Math.floor(no/15))+(no>=90?3:0)));}
+function createEnemy(id,level){
+  const m=createCreature(id,level,data,1);m.uid=uid("enemy");return m;
+}
+function createBattle(enc,boss){
+  const areaDef=area(enc.areaId)||data.areas[0],map=createMap(areaDef,(run.seed+enc.number*971)>>>0);
+  const active=run.party.filter(m=>m.hp>0).slice(0,cap());
+  if(!active.length)return null;
+  const playerMons=active.map(original=>{
+    const m=JSON.parse(JSON.stringify(original));m.uid=uid("field");m.ownerUid=original.uid;m.team=0;m.face="right";m.nextTurn=(1000/Math.max(1,m.speed))*(.8+Math.random()*.4);m.status=null;m.statusTurns=0;m.seeded=false;return m;
+  });
+  let ids=[],level=enemyLevel(enc.number,boss);
+  if(boss)ids=boss.team.slice(0,cap());
+  else if(enc.kind==="wild"){
+    const n=1+Math.floor(Math.random()*Math.min(4,1+Math.floor(enc.number/8)));
+    if(n>1&&Math.random()<.22){const id=randomSpecies(maxSpeciesFor(enc.number));ids=Array.from({length:n},()=>id);}
+    else ids=Array.from({length:n},()=>randomSpecies(maxSpeciesFor(enc.number)));
+    run.summary.wild++;
+  }else{
+    const n=1+Math.floor(Math.random()*cap());
+    ids=Array.from({length:Math.min(cap(),n)},()=>randomSpecies(maxSpeciesFor(enc.number)));
+    run.summary.trainers++;
+  }
+  const enemies=ids.map(id=>createEnemy(id,Math.max(3,level-Math.floor(Math.random()*3))));
+  playerMons.forEach(m=>{const p=randomSpawn(map,"left",playerMons.filter(x=>x!==m&&x.x!==0),m);m.x=p[0];m.y=p[1];m.face="right";});
+  // Resolve overlapping left spawns deterministically.
+  playerMons.forEach((m,i)=>{if(playerMons.some((x,j)=>j<i&&x.x===m.x&&x.y===m.y)){const p=randomSpawn(map,"left",playerMons.filter(x=>x!==m),m);m.x=p[0];m.y=p[1];}});
+  enemies.forEach(m=>{const p=randomSpawn(map,"right",playerMons.concat(enemies.filter(x=>x!==m)),m);m.x=p[0];m.y=p[1];m.face="left";});
+  // Ensure no team spawns on a blocker or in water it cannot cross.
+  playerMons.forEach(m=>{if(!canStand(map.cells[m.y][m.x],m)){m.x=1;m.y=Math.min(ROWS-2,playerMons.indexOf(m)+1);}});
+  enemies.forEach((m,i)=>{if(!canStand(map.cells[m.y][m.x],m)){m.x=COLS-2;m.y=Math.min(ROWS-2,i+1);}});
+  const bossLine=boss?[boss.name+" steps forward. "+boss.rule]:enc.kind==="wild"?"Wild Pokémon approach. You can recruit the last surviving wild Pokémon.":"A Trainer challenges you!";
+  return {id:uid("battle"),number:enc.number,type:enc.kind,areaId:enc.areaId,mons:playerMons.concat(enemies),map,phase:"idle",activeId:null,clock:0,moved:false,selectedMoveId:null,direction:"right",smoke:[],smokeOwner:null,screens:{},log:[bossLine],result:null,busy:false,boss:boss?JSON.parse(JSON.stringify(boss)):null,enemyTeamSize:enemies.length,quick:false};
+}
+function addLog(s){
+  const b=battle();if(!b)return;b.log.push(s);if(b.log.length>10)b.log.splice(0,b.log.length-10);
+}
+function alive(list){return list.filter(m=>m.hp>0);}
+function foesOf(actor,b=battle()){return b?b.mons.filter(m=>m.team!==actor.team&&m.hp>0):[];}
+function winner(b){
+  if(!alive(b.mons.filter(m=>m.team===0)).length)return "loss";
+  if(!alive(b.mons.filter(m=>m.team===1)).length)return "win";
+  return null;
+}
+function captureAvailable(){
+  const b=battle(),a=activeMon();
+  return !!(b&&a&&b.type==="wild"&&a.team===0&&foesOf(a,b).length===1&&!b.result);
+}
+function syncPartyFromBattle(b){
+  for(const m of b.mons.filter(x=>x.team===0)){
+    const own=run.party.find(x=>x.uid===m.ownerUid);
+    if(!own)continue;
+    own.hp=Math.max(0,Math.min(own.maxHp,m.hp));own.pp=Object.assign({},m.pp);own.level=m.level;own.xp=m.xp;
+    own.stages={attack:0,defense:0,specialAttack:0,specialDefense:0,speed:0,accuracy:0};own.status=null;own.statusTurns=0;own.seeded=false;
+  }
+}
+function addOwned(mon){
+  const newMon=JSON.parse(JSON.stringify(mon));newMon.uid=uid("mon");newMon.team=0;newMon.ownerUid=undefined;newMon.x=0;newMon.y=0;newMon.status=null;newMon.statusTurns=0;newMon.seeded=false;
+  if(run.party.length<cap()){run.party.push(newMon);return "party";}
+  run.reserve.push(newMon);return "reserve";
+}
+function healAfterWin(isBoss){
+  run.party.forEach(m=>{
+    if(m.hp>0)m.hp=Math.min(m.maxHp,m.hp+Math.max(1,Math.round(m.maxHp*(isBoss?.25:.08))));
+    m.status=null;m.statusTurns=0;m.seeded=false;
+    m.moves.forEach(id=>{const mv=move(id);if(mv)m.pp[id]=Math.min(mv.pp,(m.pp[id]||0)+(isBoss?3:1));});
+  });
+}
+function finishBattle(outcome,captured){
+  const b=battle();if(!b||b.result)return;
+  syncPartyFromBattle(b);b.result=outcome;b.phase="over";b.activeId=null;b.busy=false;
+  const enc=curEncounter(),boss=b.boss;
+  if(outcome==="win"||outcome==="capture"){
+    const isBoss=!!boss;
+    const enemyCoins=b.type==="wild"?12:18;
+    const coins=Math.floor((isBoss?90+b.number:enemyCoins+b.number*2)*(outcome==="capture"?.45:1));
+    run.money+=coins;run.summary.coinsEarned+=coins;run.summary.wins++;
+    const xp=(isBoss?42:14)+Math.floor(b.number*.65)+b.enemyTeamSize*4;
+    run.party.forEach(m=>addExperience(m,xp,data).forEach(addLog));
+    healAfterWin(isBoss);
+    if(captured){
+      const where=addOwned(captured);
+      store.profile.caught[captured.speciesId]=true;store.profile.seen[captured.speciesId]=true;
+      run.summary.captures++;addLog(captured.name+" joined your "+where+".");
+    }
+    if(boss&&boss.kind==="gym"){
+      if(!run.badges.includes(boss.badge))run.badges.push(boss.badge);
+      addLog("Badge earned: "+boss.badge+" Badge.");
+      const old=capacityForBadges(run.badges.length-1),now=capacityForBadges(run.badges.length);
+      if(now>old)addLog("Party capacity increased to "+now+" Pokémon.");
+    }else if(boss&&boss.kind==="elite"){
+      if(!run.leagueWins.includes(b.number))run.leagueWins.push(b.number);
+    }else if(boss&&boss.kind==="champion"){
+      run.status="won";store.profile.wins++;
+      addLog("CHAMPION DEFEATED. Kanto is yours!");
+    }
+    run.summary.bestEncounter=Math.max(run.summary.bestEncounter||0,run.encounterCount);
+    store.profile.bestEncounter=Math.max(store.profile.bestEncounter||0,run.encounterCount);
+    enc.stage="reward";enc.resolved=true;enc.reward={coins,captured:captured?captured.speciesId:null};
+  }else{
+    run.status="dead";store.profile.bestEncounter=Math.max(store.profile.bestEncounter||0,run.encounterCount);
+    addLog("Your active party was defeated. This run has ended.");
+    enc.stage="defeat";enc.resolved=true;
+  }
+  save();render();
+}
+function endTurn(quick){
+  const b=battle();if(!b||b.result)return;
+  const a=activeMon();
+  if(a){a.nextTurn=b.clock+(1000/Math.max(1,a.speed))*(quick?.8:1);}
+  if(b.screens&&a&&b.screens[a.team+":defense"]>0)b.screens[a.team+":defense"]--;
+  if(b.smokeOwner&&a&&b.smokeOwner===a.uid){b.smoke=[];b.smokeOwner=null;addLog("The smoke clears.");}
+  b.activeId=null;b.phase="idle";b.selectedMoveId=null;b.moved=false;b.busy=false;b.reach=null;
+  save();render();
+  setTimeout(beginNextTurn,180);
+}
+function applyStatus(target,status){
+  if(!target||target.hp<=0)return false;
+  if(status==="seeded"){target.seeded=true;return true;}
+  if(target.status&&target.status!=="focus")return false;
+  target.status=status;target.statusTurns=status==="sleep"?2+Math.floor(Math.random()*2):0;
+  return true;
+}
+function accuracyChance(actor,target,mv,b){
+  let acc=mv.accuracy==null?1:mv.accuracy/100;
+  acc*=stageMultiplier(actor.stages.accuracy||0);
+  if(b.map.cells[actor.y][actor.x].terrain==="tall"&&!actor.types.includes("Grass"))acc*=.9;
+  if(b.map.cells[target.y][target.x].terrain==="tall"&&!target.types.includes("Grass"))acc*=.9;
+  if(b.smoke.some(t=>t[0]===target.x&&t[1]===target.y))acc*=.75;
+  acc/=stageMultiplier(target.stages.accuracy||0);
+  if(target.status==="paralysis"&&mv.name==="Body Slam")acc*=1;
+  return Math.max(.15,Math.min(1,acc));
+}
+function runMoveEffect(actor,target,mv,effect,b){
+  if(!effect)return false;
+  if(effect.reset){
+    b.mons.forEach(m=>{m.stages={attack:0,defense:0,specialAttack:0,specialDefense:0,speed:0,accuracy:0};});
+    addLog("Haze reset all stat stages.");return true;
+  }
+  if(effect.heal){
+    if(effect.cure){actor.status=null;actor.statusTurns=0;actor.seeded=false;}
+    const amount=effect.heal>=1?actor.maxHp:Math.max(1,Math.floor(actor.maxHp*effect.heal));
+    const gained=Math.min(amount,actor.maxHp-actor.hp);actor.hp+=gained;
+    addLog(gained?actor.name+" recovered "+gained+" HP.":actor.name+" is already at full HP.");return true;
+  }
+  if(effect.stat&&effect.delta){
+    const targets=effect.target==="self"?[actor]:effect.target==="all"?alive(b.mons):[target].filter(Boolean);
+    let changed=false;
+    targets.forEach(t=>{changed=applyStage(t,effect.stat,effect.delta)||changed;});
+    if(effect.screen)b.screens[actor.team+":"+effect.stat]=2;
+    addLog(changed?(effect.target==="self"?actor.name+"'s "+effect.stat+" rose!":targets.length>1?"Stat stages changed.":targets[0].name+"'s "+effect.stat+" "+(effect.delta>0?"rose!":"fell!")):"It had no further effect.");
+    if(effect.smoke){
+      b.smoke=affectedTiles(actor,mv,b.direction,b.map);b.smokeOwner=actor.uid;
+      addLog("A smoke screen fills the target area.");
+    }
+    return true;
+  }
+  if(effect.status){
+    if(!target){addLog("No target was in range.");return true;}
+    if(Math.random()<(mv.accuracy==null?.9:mv.accuracy/100)*accuracyChance(actor,target,mv,b)){
+      if(applyStatus(target,effect.status))addLog(target.name+" is afflicted with "+effect.status+"!");
+      else addLog("It had no further effect.");
+    }else addLog(mv.name+" missed "+target.name+"!");
+    return true;
+  }
+  if(effect.skip&&target){target.status="sleep";target.statusTurns=1;addLog(target.name+" was forced to pause!");return true;}
+  return false;
+}
+function resolveMove(actor,id,direction){
+  const b=battle(),mv=move(id);if(!b||!mv||!actor||actor.hp<=0)return;
+  if(!(actor.pp[id]>0)){notify("No PP left for "+mv.name+".");return;}
+  actor.pp[id]--;b.direction=direction||actor.face||"right";actor.face=b.direction;
+  const tiles=affectedTiles(actor,mv,b.direction,b.map),tileSet=new Set(tiles.map(t=>t[0]+","+t[1]));
+  const hits=foesOf(actor,b).filter(t=>tileSet.has(t.x+","+t.y));
+  const effect=moveEffect(mv);
+  addLog(actor.name+" used "+mv.name+"!");
+  if(mv.category==="status"||effect){
+    if(isSelfMove(mv))runMoveEffect(actor,null,mv,effect||{target:"self",stat:"defense",delta:1},b);
+    else if(effect&&(effect.target==="opponent"&&(effect.status||effect.stat||effect.skip))){
+      if(!hits.length)addLog("…but nothing was in range.");
+      hits.forEach(t=>runMoveEffect(actor,t,mv,effect,b));
+    }else if(effect&&effect.target==="self")runMoveEffect(actor,null,mv,effect,b);
+    else if(effect&&effect.target==="all")runMoveEffect(actor,null,mv,effect,b);
+    else if(!effect){
+      if(!hits.length)addLog("Nothing happened.");
+      hits.forEach(t=>{if(Math.random()<accuracyChance(actor,t,mv,b)){applyStage(t,"defense",-1);addLog(t.name+"'s Defense fell!");}else addLog(mv.name+" missed "+t.name+".");});
+    }
+  }else{
+    if(!hits.length)addLog("…but nothing was in range.");
+    hits.forEach(target=>{
+      if(Math.random()>accuracyChance(actor,target,mv,b)){addLog(mv.name+" missed "+target.name+".");return;}
+      const r=calculateDamage(actor,target,mv);
+      if(r.effectiveness===0){addLog("It had no effect on "+target.name+".");return;}
+      const boost=1+(run.relics||[]).reduce((s,x)=>s+(x.damage||0),0);
+      const screen=target.team===0&&b.screens[target.team+":defense"]>0?.5:1;
+      const dmg=Math.min(target.hp,Math.max(0,Math.floor(r.damage*boost*screen)));
+      target.hp=Math.max(0,target.hp-dmg);
+      addLog(target.name+" took "+dmg+" damage.");
+      if(r.critical)addLog("Critical hit!");
+      if(r.effectiveness>1)addLog("It's super effective!");
+      else if(r.effectiveness<1)addLog("It's not very effective…");
+      if(target.hp<=0)addLog(target.name+" fainted!");
+    });
+  }
+  if(actor.seeded&&actor.hp>0){const drain=Math.min(actor.hp,Math.max(1,Math.ceil(actor.maxHp*.05)));actor.hp-=drain;addLog(actor.name+" lost "+drain+" HP to Leech Seed.");}
+  const w=winner(b);
+  if(w){finishBattle(w);return;}
+  endTurn(mv.name==="Quick Attack");
+}
+function playerCapture(){
+  const b=battle(),a=activeMon();if(!b||!a||!captureAvailable()||b.busy)return;
+  const target=foesOf(a,b)[0],hpFactor=1-target.hp/target.maxHp;
+  const legendary=[144,145,146,150,151].includes(target.speciesId);
+  const chance=Math.min(.9,(legendary?.05:.18)+hpFactor*.62+(target.status?.12:0));
+  addLog("You attempt to recruit "+target.name+"…");
+  if(Math.random()<chance){
+    const caught=JSON.parse(JSON.stringify(target));caught.hp=Math.max(1,Math.floor(caught.maxHp*.35));caught.status=null;
+    b.mons=b.mons.filter(m=>m.uid!==target.uid);
+    finishBattle("capture",caught);
+  }else{addLog(target.name+" resisted recruitment!");endTurn(false);}
+}
+function usePotion(){
+  const b=battle(),a=activeMon();if(!b||!a||b.busy||b.phase==="aim"&&b.selectedMoveId)return;
+  if(!(run.items.potion>0)||a.hp>=a.maxHp){notify("No Potion available or HP is already full.");return;}
+  run.items.potion--;const gained=Math.min(a.maxHp-a.hp,Math.ceil(a.maxHp*.4));a.hp+=gained;
+  addLog("Potion restored "+gained+" HP to "+a.name+".");endTurn(false);
+}
+function doWait(){const a=activeMon(),b=battle();if(!a||!b||a.team!==0||b.busy)return;addLog(a.name+" waits.");endTurn(false);}
+function playerMoveTo(x,y){
+  const b=battle(),a=activeMon();if(!b||!a||a.team!==0||b.phase!=="move"||b.busy)return;
+  const reach=reachableMap(b.map,b.mons,a),route=reach[x+","+y];if(!route||route.d<=0)return;
+  b.busy=true;save();render();
+  (async()=>{
+    for(const step of route.path){
+      const nx=step[0],ny=step[1],dx=nx-a.x,dy=ny-a.y;
+      a.face=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
+      a.x=nx;a.y=ny;syncTokenPositions();await wait(65);
+    }
+    b.moved=true;b.phase="act";b.busy=false;addLog(a.name+" moved.");
+    save();render();
+  })();
+}
+function selectMove(id){
+  const b=battle(),a=activeMon(),mv=move(id);
+  if(!b||!a||a.team!==0||b.busy||!["move","act"].includes(b.phase)||!mv||!(a.pp[id]>0))return;
+  b.selectedMoveId=id;b.phase="aim";b.direction=a.face||"right";save();render();
+}
+function confirmMove(){
+  const b=battle(),a=activeMon();if(!b||!a||a.team!==0||b.phase!=="aim"||b.busy||!b.selectedMoveId)return;
+  resolveMove(a,b.selectedMoveId,b.direction);
+}
+function cancelAim(){const b=battle();if(!b||b.busy||b.phase!=="aim")return;b.phase=b.moved?"act":"move";b.selectedMoveId=null;save();render();}
+function skipBadStatus(a,b){
+  if(a.status==="sleep"){
+    a.statusTurns=(a.statusTurns||1)-1;
+    if(a.statusTurns<=0){a.status=null;addLog(a.name+" woke up!");}
+    else{addLog(a.name+" is asleep.");return true;}
+  }
+  if(a.status==="paralysis"&&Math.random()<.25){addLog(a.name+" is paralyzed and cannot move!");return true;}
+  if(a.status==="confusion"&&Math.random()<.25){
+    const loss=Math.min(a.hp,Math.max(1,Math.floor(a.maxHp*.08)));a.hp-=loss;addLog(a.name+" hurt itself in confusion ("+loss+" HP).");return true;
+  }else if(a.status==="confusion"&&Math.random()<.25)a.status=null;
+  if(a.status==="poison"){
+    const d=Math.min(a.hp,Math.max(1,Math.ceil(a.maxHp/16)));a.hp-=d;addLog(a.name+" takes "+d+" poison damage.");
+  }
+  if(a.seeded){const d=Math.min(a.hp,Math.max(1,Math.ceil(a.maxHp*.05)));a.hp-=d;addLog(a.name+" loses "+d+" HP to Leech Seed.");}
+  return false;
+}
+function beginNextTurn(){
+  const b=battle();if(!b||b.result||b.busy||run.status!=="active")return;
+  const w=winner(b);if(w){finishBattle(w);return;}
+  if(b.activeId)return;
+  const list=alive(b.mons).sort((a,c)=>a.nextTurn-c.nextTurn||c.speed-a.speed),a=list[0];
+  if(!a)return;
+  b.clock=a.nextTurn;b.activeId=a.uid;b.selectedMoveId=null;b.moved=false;b.direction=a.face||"right";
+  if(b.smokeOwner===a.uid){b.smoke=[];b.smokeOwner=null;addLog("The smoke clears.");}
+  if(skipBadStatus(a,b)){
+    if(a.hp<=0)addLog(a.name+" fainted!");
+    if(winner(b)){finishBattle(winner(b));return;}
+    a.nextTurn=b.clock+1000/Math.max(1,a.speed);b.activeId=null;save();setTimeout(beginNextTurn,100);return;
+  }
+  if(a.hp<=0){a.nextTurn=b.clock+1000/Math.max(1,a.speed);b.activeId=null;save();setTimeout(beginNextTurn,100);return;}
+  if(a.team===0){b.phase="move";b.busy=false;save();render();}
+  else{b.phase="ai";b.busy=true;save();render();const token=++aiToken;setTimeout(()=>{if(token===aiToken)runAITurn(b.id,a.uid);},350);}
+}
+function chooseAI(actor,b){
+  const foes=foesOf(actor,b),reach=reachableMap(b.map,b.mons,actor);let best=null;
+  for(const key of Object.keys(reach)){
+    const pos=reach[key],candidate=Object.assign({},actor,{x:pos.x,y:pos.y});
+    for(const id of actor.moves){
+      if(!(actor.pp[id]>0))continue;
+      const mv=move(id);if(!mv)continue;
+      const eff=moveEffect(mv);
+      for(const d of ["up","right","down","left"]){
+        const cells=affectedTiles(candidate,mv,d,b.map),set=new Set(cells.map(t=>t[0]+","+t[1]));let score=0;
+        for(const foe of foes){
+          if(!set.has(foe.x+","+foe.y))continue;
+          if(mv.power)score+=(mv.power||0)*typeEffectiveness(mv.type,foe.types)*(actor.types.includes(mv.type)?1.5:1);
+          else if(eff&&eff.heal)score+=actor.hp/actor.maxHp<.45?24:0;
+          else if(eff&&eff.status)score+=foe.status?0:17;
+          else if(eff&&eff.stat)score+=eff.delta<0?12:0;
+          else score+=5;
+        }
+        if(pos.d>0)score*=.98;
+        if(score>0&&(!best||score>best.score))best={score,pos,id,d};
+      }
+    }
+  }
+  if(best)return best;
+  let bestPos=null;
+  for(const key of Object.keys(reach)){
+    const pos=reach[key],dist=Math.min(...foes.map(f=>Math.abs(f.x-pos.x)+Math.abs(f.y-pos.y)));
+    if(!bestPos||dist<bestPos.dist)bestPos={pos,dist};
+  }
+  return bestPos?{score:0,pos:bestPos.pos,id:null,d:directionTo({x:bestPos.pos.x,y:bestPos.pos.y},foes[0].x,foes[0].y)}:null;
+}
+async function runAITurn(battleId,actorUid){
+  const b=battle();if(!b||b.id!==battleId||b.result)return;
+  const a=b.mons.find(m=>m.uid===actorUid&&m.hp>0);
+  if(!a){b.busy=false;b.activeId=null;beginNextTurn();return;}
+  const plan=chooseAI(a,b);
+  if(!plan){b.busy=false;endTurn(false);return;}
+  if(plan.pos&&plan.pos.d>0){
+    const reach=reachableMap(b.map,b.mons,a),path=(reach[plan.pos.x+","+plan.pos.y]||{}).path||[];
+    for(const step of path){
+      if(battle()!==b||b.result)return;
+      const nx=step[0],ny=step[1],dx=nx-a.x,dy=ny-a.y;
+      a.face=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
+      a.x=nx;a.y=ny;syncTokenPositions();await wait(70);
+    }
+  }
+  if(!battle()||battle().id!==battleId||b.result)return;
+  b.busy=false;
+  if(plan.id)resolveMove(a,plan.id,plan.d);
+  else{addLog(a.name+" waits.");endTurn(false);}
+}
+function resumeBattle(){
+  const b=battle();if(!b||b.result)return;
+  if(b.activeId){
+    const a=b.mons.find(m=>m.uid===b.activeId&&m.hp>0);
+    if(a&&a.team===1){b.phase="ai";b.busy=true;render();const token=++aiToken;setTimeout(()=>{if(token===aiToken)runAITurn(b.id,a.uid);},300);}
+    else{b.busy=false;render();}
+  }else beginNextTurn();
+}
+function closeReward(){
+  if(!run)return;
+  run.battle=null;
+  if(run.status==="won"){save();screen="run";render();return;}
+  if(run.status==="dead"){save();screen="run";render();return;}
+  const e=curEncounter();if(e)e.stage="complete";
+  save();render();
+}
+function endSpecial(){
+  const e=curEncounter();if(!e)return;e.stage="complete";e.resolved=true;save();render();
+}
+function recruit(id,level){
+  const mon=createCreature(id,Math.max(4,Math.min(35,level||avgLevel())),data,0);
+  const dest=addOwned(mon);store.profile.caught[id]=true;store.profile.seen[id]=true;
+  notify(mon.name+" joined your "+dest+".");
+}
+function buy(itemId){
+  const e=curEncounter(),item=e&&e.event&&e.event.stock&&e.event.stock.find(x=>x.id===itemId);
+  if(!item||run.money<item.price)return;
+  run.money-=item.price;
+  if(itemId==="potion")run.items.potion++;
+  else if(itemId==="revive")run.items.revive++;
+  else if(itemId==="relic")run.relics.push({id:uid("relic"),name:"Tactical Charm",damage:.08});
+  save();render();notify(item.name+" purchased.");
+}
+function chooseTrade(id){
+  const e=curEncounter();if(!e||!e.event)return;
+  e.event.selectedSpecies=id;save();render();
+}
+function confirmTrade(){
+  const e=curEncounter(),event=e&&e.event;if(!event||!event.selectedSpecies)return;
+  const targetUid=event.tradeTargetUid||run.party[0]?.uid,index=run.party.findIndex(m=>m.uid===targetUid);
+  if(index<0){notify("Choose a Pokémon from your party to trade.");return;}
+  const old=run.party[index],incoming=createCreature(event.selectedSpecies,Math.max(4,Math.min(35,avgLevel())),data,0);
+  run.party[index]=incoming;old.uid=uid("reserve");old.x=0;old.y=0;old.status=null;run.reserve.push(old);
+  store.profile.caught[incoming.speciesId]=true;store.profile.seen[incoming.speciesId]=true;
+  addLog("Traded "+old.name+" for "+incoming.name+".");notify("Trade complete: "+incoming.name+" joins the party.");endSpecial();
+}
+function swapReserve(reserveUid,replaceUid){
+  const ri=run.reserve.findIndex(m=>m.uid===reserveUid);if(ri<0)return;
+  if(curEncounter()&&curEncounter().stage==="battle"){notify("You can swap Pokémon between encounters.");return;}
+  if(run.party.length<cap()){
+    run.party.push(run.reserve.splice(ri,1)[0]);save();render();notify("Pokémon added to party.");return;
+  }
+  const pi=run.party.findIndex(m=>m.uid===replaceUid);if(pi<0){notify("Choose which party Pokémon to replace.");return;}
+  const arriving=run.reserve.splice(ri,1)[0],leaving=run.party[pi];run.party[pi]=arriving;run.reserve.push(leaving);
+  save();render();notify("Party swapped.");
+}
+function revive(monUid){
+  if(run.items.revive<=0){notify("No Revives left.");return;}
+  const mon=run.party.concat(run.reserve).find(m=>m.uid===monUid);
+  if(!mon||mon.hp>0)return;
+  run.items.revive--;mon.hp=Math.ceil(mon.maxHp*.35);mon.status=null;save();render();notify(mon.name+" was revived.");
+}
+function fmtBadgeRow(){
+  return '<div class="badge-row">'+BADGES.map((b,i)=>'<span class="badge '+(run.badges.includes(b[0])?"earned":"")+'" title="'+b[0]+' Badge">'+(i+1)+'</span>').join("")+'</div>';
+}
+function hpbar(mon){
+  const r=Math.max(0,Math.min(1,mon.hp/Math.max(1,mon.maxHp)));
+  return '<div class="hp"><span class="'+(r<.25?"critical":r<.5?"low":"")+'" style="width:'+(r*100)+'%"></span></div>';
+}
+function renderRoster(){
+  if(!run)return "";
+  const can=!(curEncounter()&&curEncounter().stage==="battle");
+  let html='<section class="panel"><div class="panel-head"><h2>Party & reserve</h2><span class="tag">'+run.party.length+'/'+cap()+' PARTY</span></div><div class="panel-body"><p class="note">Party capacity grows after badges 2, 4, and 6. Extra recruits wait in reserve. Swap between encounters.</p><div class="team-list">';
+  html+=run.party.map(m=>'<div class="team-item">'+showSprite(m.speciesId,"down","mon-art")+'<div class="team-info"><strong>'+esc(m.name)+' · Lv.'+m.level+'</strong><small>'+m.hp+'/'+m.maxHp+' HP · '+m.types.join("/")+'</small>'+hpbar(m)+'</div>'+(m.hp<=0&&run.items.revive>0&&can?'<button class="btn small" data-action="revive" data-uid="'+m.uid+'">Revive</button>':"")+'</div>').join("");
+  html+='</div>';
+  if(run.reserve.length){
+    html+='<div style="margin-top:16px"><div class="row-between"><h3 style="font-size:12px">Reserve</h3><span class="tag">'+run.reserve.length+' STORED</span></div><div class="team-list">';
+    html+=run.reserve.map(m=>{
+      const replaceOptions=run.party.map(p=>'<option value="'+p.uid+'">'+esc(p.name)+'</option>').join("");
+      const action=run.party.length<cap()?'<button class="btn small" data-action="add-reserve" data-uid="'+m.uid+'" '+(!can?"disabled":"")+'>Add</button>':'<div style="display:flex;gap:4px;align-items:center"><select class="search" style="width:125px;min-height:30px;padding:4px;font-size:10px" data-role="swap-select" data-reserve="'+m.uid+'" '+(!can?"disabled":"")+'>'+replaceOptions+'</select><button class="btn small" data-action="swap-reserve" data-uid="'+m.uid+'" '+(!can?"disabled":"")+'>Swap</button></div>';
+      return '<div class="team-item">'+showSprite(m.speciesId,"down","mon-art")+'<div class="team-info"><strong>'+esc(m.name)+' · Lv.'+m.level+'</strong><small>'+m.hp+'/'+m.maxHp+' HP</small>'+hpbar(m)+'</div>'+action+(m.hp<=0&&run.items.revive>0&&can?'<button class="btn small" data-action="revive" data-uid="'+m.uid+'">Revive</button>':"")+'</div>';
+    }).join("");
+    html+='</div></div>';
+  }
+  html+='<p class="note" style="margin-bottom:0">Items: '+run.items.potion+' Potions · '+run.items.revive+' Revives · '+run.relics.length+' relics.</p></div></section>';
+  return html;
+}
+function topMetrics(){
+  return '<div class="run-header"><div class="run-header-inner"><div class="brand"><div class="mark">KT</div><span>KANTO TACTICS</span></div><div class="metrics"><span class="metric">#'+(curEncounter()?curEncounter().number:run.encounterCount)+'/130</span><span class="metric">'+run.badges.length+'/8 BADGES</span><span class="metric">'+run.party.length+'/'+cap()+' PARTY</span><span class="metric">'+run.money+' COINS</span><button class="btn small ghost" data-action="save-menu">Save & menu</button></div></div></div>';
+}
+function progressStats(){
+  const no=curEncounter()?curEncounter().number:run.encounterCount;
+  return '<div class="kv-grid"><div class="kv"><span>Progress</span><b>'+no+' / 130</b></div><div class="kv"><span>Active team</span><b>'+run.party.length+' / '+cap()+'</b></div><div class="kv"><span>Badges</span><b>'+run.badges.length+' / 8</b></div><div class="kv"><span>Elite Four</span><b>'+run.leagueWins.length+' / 4</b></div></div><div class="track"><span style="width:'+Math.min(100,no/130*100)+'%"></span></div>';
+}
+function renderMenu(){
+  const can=run&&run.status==="active";
+  const caught=Object.keys(store.profile.caught).filter(k=>store.profile.caught[k]).length;
+  return '<div class="page"><div class="topline"><div class="brand"><div class="mark">KT</div><span>KANTO TACTICS</span></div><span class="kicker">TACTICAL ROGUELITE · BUILD 0.1</span></div>'+
+    '<section class="hero"><div class="kicker">A new kind of Pokémon battle</div><h1>Think in<br><span>tiles.</span> Win in<br>turns.</h1><p>Build a party from the original 151 Kanto Pokémon. Read the battlefield, combine type matchups with directional area attacks, recruit new team members, and push through 130 encounters to the League Champion.</p><div class="actions"><button class="btn primary" data-action="new-run">Start a new run →</button>'+(can?'<button class="btn" data-action="continue-run">Continue · '+run.encounterCount+'/130</button>':"")+'<button class="btn" data-action="dex">Pokédex</button></div></section>'+
+    '<div class="strip"><div class="stat"><b>151</b><span>Kanto Pokémon</span></div><div class="stat"><b>612</b><span>Move records</span></div><div class="stat"><b>24</b><span>Area templates</span></div><div class="stat"><b>130</b><span>Encounter climb</span></div><div class="stat"><b>'+store.profile.wins+'</b><span>League wins</span></div><div class="stat"><b>'+caught+'/151</b><span>Pokédex caught</span></div></div>'+
+    '<div class="features"><div class="feature"><b>01 / Tactical combat</b><p>Speed-based turn order, grid movement, directional AoE attacks, PP, type effectiveness, criticals, stat stages and status effects.</p></div><div class="feature"><b>02 / Four encounter families</b><p>Wild groups, trainers, shops/traders/three-choice captures, eight Gyms, four Elite Four battles and the Champion.</p></div><div class="feature"><b>03 / Persistent local save</b><p>Autosaves your run, team, reserve, inventory, badges and encounter state in this browser. Continue after a refresh.</p></div></div>'+
+    '<div class="footer">FAN-MADE PROJECT · NOT AN OFFICIAL POKÉMON PRODUCT<br>Animated HGSS overworld sprites load from the credited source repository. Internet required for sprites.</div></div>';
+}
+function renderStarter(){
+  const chosen=new Set(starterIds),query=starterQuery.trim().toLowerCase();
+  const list=data.pokemon.filter(p=>!query||p.name.toLowerCase().includes(query)||String(p.id).includes(query)||p.types.some(t=>t.toLowerCase().includes(query)));
+  const grid=list.map(p=>'<button class="mon-card '+(chosen.has(p.id)?"selected":"")+'" data-action="toggle-starter" data-id="'+p.id+'"><span class="num">#'+number3(p.id)+(chosen.has(p.id)?" · CHOSEN":"")+'</span>'+showSprite(p.id,"down","mon-art")+'<strong>'+esc(p.name)+'</strong>'+pills(p.types)+'</button>').join("");
+  return '<div class="page"><div class="topline"><div class="brand"><div class="mark">KT</div><span>KANTO TACTICS</span></div><button class="btn small ghost" data-action="menu">← Main menu</button></div><div class="heading"><div><div class="kicker">New run · Step 01</div><h1>Pick your opening trio.</h1><p class="muted">Choose any three of the original 151. Recruited Pokémon go to your party or reserve.</p></div><span class="tag">'+starterIds.length+'/3 CHOSEN</span></div>'+(run&&run.status==="active"?'<div class="notice">Starting a new run replaces the current autosave. Your Pokédex profile remains.</div>':"")+'<div class="dex-controls"><input class="search" id="starter-search" type="search" placeholder="Search Pokémon, number, or type…" value="'+esc(starterQuery)+'"><span class="tag">'+list.length+' RESULTS</span></div><div class="starter-grid">'+grid+'</div><div class="actions"><button class="btn primary" data-action="begin-run" '+(starterIds.length!==3?"disabled":"")+'>Begin run →</button><button class="btn" data-action="menu">Cancel</button></div><p class="note">Tip: varied types give you more tactical options early on.</p></div>';
+}
+function renderDex(){
+  const caught=Object.keys(store.profile.caught).filter(k=>store.profile.caught[k]).length,query=dexQuery.trim().toLowerCase();
+  const list=data.pokemon.filter(p=>!query||p.name.toLowerCase().includes(query)||String(p.id).includes(query)||p.types.some(t=>t.toLowerCase().includes(query)));
+  return '<div class="page"><div class="topline"><div class="brand"><div class="mark">KT</div><span>KANTO TACTICS</span></div><button class="btn small ghost" data-action="menu">← Main menu</button></div><div class="heading"><div><div class="kicker">Field guide</div><h1>Pokédex</h1><p class="muted">'+caught+' / 151 Pokémon caught in this browser profile.</p></div></div><div class="dex-controls"><input class="search" id="dex-search" type="search" placeholder="Search Pokémon, number, or type…" value="'+esc(dexQuery)+'"><span class="tag">'+list.length+' RESULTS</span></div><div class="dex-grid">'+list.map(p=>'<div class="dex-card '+(store.profile.caught[p.id]?"":"unknown")+'">'+showSprite(p.id,"down","mon-art")+'<small>#'+number3(p.id)+(store.profile.caught[p.id]?" · CAUGHT":store.profile.seen[p.id]?" · SEEN":" · UNKNOWN")+'</small><strong>'+esc(p.name)+'</strong>'+pills(p.types)+'</div>').join("")+'</div><div class="footer">Pokédex registration is stored in your local browser profile.</div></div>';
+}
+function encounterHeading(enc,b){
+  const boss=b&&b.boss,areaDef=currentArea();
+  const label=boss?boss.role:(b&&b.type==="wild"?"Wild encounter":"Trainer battle");
+  return '<div class="heading"><div><div class="kicker">Encounter '+enc.number+' of 130 · '+esc(encounterLabel(enc.number))+'</div><h1>'+esc(boss?boss.name:label)+'</h1><p class="muted">'+esc(boss?boss.rule:areaDef.description)+'</p></div><span class="tag">'+esc(areaDef.name.toUpperCase())+'</span></div>';
+}
+function renderTokens(b){
+  return '<div class="token-layer">'+b.mons.map(m=>{
+    const opacity=m.hp<=0?".20":"1",cls=m.uid===b.activeId?"token active":"token";
+    return '<div class="'+cls+'" data-token="'+m.uid+'" style="left:'+(m.x/COLS*100)+'%;top:'+(m.y/ROWS*100)+'%;width:'+(100/COLS)+'%;height:'+(100/ROWS)+'%;z-index:'+(10+m.y)+';opacity:'+opacity+'"><img src="'+esc(spriteUrl(m.speciesId,m.face||"down"))+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span class="token-hp"><i style="width:'+Math.max(0,Math.min(100,m.hp/Math.max(1,m.maxHp)*100))+'%;background:'+(m.hp/m.maxHp<.25?"#ed6e70":m.hp/m.maxHp<.5?"#e7b458":"#7ad39b")+'"></i></span>'+(m.status?'<span class="status-dot '+esc(m.status)+'"></span>':"")+'</div>';
+  }).join("")+'</div>';
+}
+function drawBattleMap(){
+  const canvas=document.getElementById("map-canvas"),b=battle();if(!canvas||!b)return;
+  const ctx=canvas.getContext("2d"),areaDef=currentArea(),palette=areaDef.palette||{},t=TILE;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    const c=b.map.cells[y][x],px=x*t,py=y*t;
+    let color=palette.ground||"#92bf79";
+    if(c.terrain==="stone")color=palette.wall||"#787e89";
+    if(c.terrain==="path")color=palette.path||"#c4b18b";
+    if(c.terrain==="water")color=palette.water||"#4b9fca";
+    if(c.terrain==="tall")color=palette.grass||"#5f9d51";
+    if(c.terrain==="hot")color="#a9654f";
+    ctx.fillStyle=color;ctx.fillRect(px,py,t,t);
+    const v=(x*17+y*31+b.map.seed)%7;
+    if(c.terrain==="water"){ctx.fillStyle="rgba(255,255,255,.16)";ctx.fillRect(px+6+v*3,py+15,14,2);ctx.fillRect(px+15,py+33+(v%3)*3,16,2);}
+    else {ctx.fillStyle="rgba(19,35,25,.09)";ctx.fillRect(px+6+v*3,py+9,3,2);ctx.fillRect(px+13,py+35+(v%3)*2,4,2);}
+    if(c.terrain==="tall"){ctx.fillStyle="#387744";ctx.fillRect(px+6,py+20,3,13);ctx.fillRect(px+15,py+13,3,20);ctx.fillRect(px+26,py+17,3,15);ctx.fillStyle="#91c96a";ctx.fillRect(px+7,py+18,2,3);ctx.fillRect(px+16,py+12,2,3);ctx.fillRect(px+27,py+16,2,3);}
+    if(c.decor==="flower"&&!c.blocked){ctx.fillStyle=(x+y)%2?"#f4cc70":"#e99ccc";ctx.fillRect(px+12,py+22,3,3);ctx.fillStyle="#f2efd1";ctx.fillRect(px+13,py+23,1,1);}
+    if(c.blocked){ctx.fillStyle="#0004";ctx.fillRect(px+8,py+31,36,6);ctx.fillStyle=c.decor==="crystal"?"#536c88":"#68725e";ctx.fillRect(px+9,py+15,34,22);ctx.fillStyle=c.decor==="crystal"?"#9ec8d8":"#9f9d83";ctx.fillRect(px+14,py+10,24,24);ctx.fillStyle="#d2d0b5";ctx.fillRect(px+16,py+12,10,4);}
+    if(c.terrain==="hot"){ctx.fillStyle="#eeb86e";ctx.fillRect(px+7,py+13,14,3);ctx.fillRect(px+25,py+31,14,3);}
+    ctx.strokeStyle="rgba(18,30,38,.18)";ctx.strokeRect(px+.5,py+.5,t-1,t-1);
+  }
+  const a=activeMon();
+  if(a&&a.team===0&&b.phase==="move"&&!b.busy){
+    const reach=reachableMap(b.map,b.mons,a);
+    Object.keys(reach).forEach(k=>{const p=reach[k];if(p.d<=0)return;ctx.fillStyle="rgba(64,139,255,.26)";ctx.fillRect(p.x*t+2,p.y*t+2,t-4,t-4);ctx.strokeStyle="rgba(136,193,255,.84)";ctx.strokeRect(p.x*t+3,p.y*t+3,t-6,t-6);});
+  }
+  if(a&&a.team===0&&b.phase==="aim"&&b.selectedMoveId){
+    const mv=move(b.selectedMoveId),tiles=affectedTiles(a,mv,b.direction,b.map);
+    tiles.forEach(p=>{ctx.fillStyle="rgba(248,151,70,.3)";ctx.fillRect(p[0]*t+2,p[1]*t+2,t-4,t-4);ctx.strokeStyle="rgba(255,202,123,.9)";ctx.strokeRect(p[0]*t+3,p[1]*t+3,t-6,t-6);});
+    const set=new Set(tiles.map(p=>p[0]+","+p[1]));
+    foesOf(a,b).filter(m=>set.has(m.x+","+m.y)).forEach(target=>{
+      const mult=typeEffectiveness(mv.type,target.types);ctx.font="bold 11px Manrope";ctx.textAlign="center";
+      ctx.fillStyle=mult>1?"#ffe181":mult===0?"#d3d9e2":mult<1?"#a9c9ff":"#fff";
+      ctx.fillText(mult===0?"×0":"×"+mult,target.x*t+t/2,target.y*t+8);
+    });
+  }
+  if(b.smoke&&b.smoke.length)b.smoke.forEach(p=>{ctx.fillStyle="rgba(90,90,90,.22)";ctx.fillRect(p[0]*t+2,p[1]*t+2,t-4,t-4);});
+}
+function syncTokenPositions(){
+  const b=battle();if(!b)return;
+  b.mons.forEach(m=>{
+    const el=document.querySelector('[data-token="'+m.uid+'"]');if(!el)return;
+    el.style.left=(m.x/COLS*100)+"%";el.style.top=(m.y/ROWS*100)+"%";el.style.zIndex=10+m.y;
+    const img=el.querySelector("img");if(img){const src=spriteUrl(m.speciesId,m.face||"down");if(!img.src.endsWith(src))img.src=src;}
+  });
+}
+function turnBar(b){
+  const list=alive(b.mons).slice().sort((a,c)=>a.nextTurn-c.nextTurn||c.speed-a.speed).slice(0,8);
+  return '<div class="turn-order">'+list.map(m=>'<div class="turn-chip '+(m.uid===b.activeId?"active":"")+'"><span class="dot '+(m.team===1?"enemy":"")+'"></span>'+esc(m.name)+' <span class="muted">Lv.'+m.level+'</span></div>').join("")+'</div>';
+}
+function renderMoveList(b,a){
+  if(!a)return '<p class="note">Waiting for the next turn…</p>';
+  const allowed=a.team===0&&!b.busy&&["move","act","aim"].includes(b.phase);
+  let html='<p class="note">'+(b.phase==="move"?"Movement is optional. Move first, then attack.":b.phase==="act"?"Choose a move to attack.":b.phase==="aim"?"Point a direction, then confirm the selected move.":b.phase==="ai"?"Opponent is acting…":"Resolving action…")+'</p><div class="move-list">';
+  html+=a.moves.map(id=>{
+    const mv=move(id);if(!mv)return "";
+    const pp=a.pp[id]||0,disabled=!allowed||pp<=0||b.phase==="aim"&&b.selectedMoveId!==id;
+    return '<button class="move '+(b.selectedMoveId===id?"selected":"")+'" data-action="select-move" data-id="'+id+'" '+(disabled?"disabled":"")+'><strong>'+esc(mv.name)+'</strong><em>'+pp+'/'+mv.pp+' PP</em><small>'+esc(mv.type)+' · '+(mv.category==="status"?"STATUS":(mv.power||"—")+" PWR")+(mv.accuracy?" · "+mv.accuracy+"% ACC":"")+'</small></button>';
+  }).join("");
+  html+='</div><div class="actions compact">';
+  if(b.phase==="aim"&&allowed)html+='<button class="btn primary" data-action="confirm-move">Use '+esc(move(b.selectedMoveId)?.name||"move")+'</button><button class="btn small" data-action="cancel-aim">Cancel</button>';
+  if(allowed&&b.phase!=="aim")html+='<button class="btn small" data-action="wait">Wait</button>';
+  if(allowed&&captureAvailable())html+='<button class="btn small" data-action="capture">Recruit last wild Pokémon</button>';
+  if(allowed&&run.items.potion>0&&a.hp<a.maxHp)html+='<button class="btn small" data-action="potion">Potion ×'+run.items.potion+'</button>';
+  html+='</div><p class="note">Move range '+a.moveRange+' tiles. Use one move per turn. Friendly fire is off.</p>';
+  return html;
+}
+function renderOneTeamItem(m){
+  return '<div class="team-item">'+showSprite(m.speciesId,"down","mon-art")+'<div class="team-info"><strong>'+esc(m.name)+' · Lv.'+m.level+'</strong><small>'+m.hp+'/'+m.maxHp+' HP</small>'+hpbar(m)+'</div>'+(m.hp<=0?'<span class="tag">FAINTED</span>':"")+'</div>';
+}
+function renderBattle(){
+  const enc=curEncounter(),b=battle(),a=activeMon(),boss=b.boss,areaDef=currentArea();
+  const main='<section class="panel"><div class="panel-head"><div><h2>'+esc(areaDef.name)+' · Encounter '+enc.number+'</h2><p class="note" style="margin:4px 0 0">'+esc(boss?boss.role:b.type==="wild"?"Wild Pokémon": "Trainer battle")+'</p></div><span class="tag">'+esc(encounterLabel(enc.number))+'</span></div>'+turnBar(b)+'<div class="battle-map-wrap"><div class="board" style="position:relative;aspect-ratio:'+COLS+'/'+ROWS+'"><canvas id="map-canvas" width="'+(COLS*TILE)+'" height="'+(ROWS*TILE)+'" style="display:block;width:100%;height:100%;image-rendering:pixelated"></canvas>'+renderTokens(b)+'</div></div><div class="caption"><span>'+esc(areaDef.description)+'</span><span>12 × 9 GRID</span></div><div class="logs" id="battle-logs">'+b.log.slice(-8).map(esc).join("\n")+'</div></section>';
+  const activeBody=a?'<div class="offer-row">'+showSprite(a.speciesId,"down","mon-art")+'<div><strong>'+esc(a.name)+' · Lv.'+a.level+'</strong><div class="note">'+a.types.join(" / ")+'</div><div class="note">'+a.hp+' / '+a.maxHp+' HP</div>'+hpbar(a)+'</div></div>'+pills(a.types):'<p>No active Pokémon.</p>';
+  const enemyBody='<div class="team-list">'+b.mons.filter(m=>m.team===1).map(renderOneTeamItem).join("")+'</div>';
+  const right='<aside class="stack">'+withPanel("Active Pokémon",activeBody)+withPanel("Actions",renderMoveList(b,a))+withPanel("Opposing team",enemyBody)+withPanel("Gym badges",fmtBadgeRow())+'</aside>';
+  return progressStats()+encounterHeading(enc,b)+'<div class="two-col">'+main+right+'</div>';
+}
+function renderSpecial(){
+  const enc=curEncounter(),event=enc.event,areaDef=currentArea();let body="";
+  if(event.type==="capture"){
+    body='<div class="kicker">Special capture event</div><h2>Choose one Pokémon.</h2><p class="muted">A ranger offers three Pokémon. Recruit one immediately; it goes to your party if a slot is free, otherwise to reserve.</p><div class="event-grid">'+event.offers.map(id=>{
+      const p=species(id);store.profile.seen[id]=true;
+      return '<article class="event-card">'+showSprite(id,"down","reward-art")+'<h3>'+esc(p.name)+'</h3>'+pills(p.types)+'<p>Base stats: '+p.base.hp+' HP · '+p.base.attack+' ATK · '+p.base.defense+' DEF.</p><button class="btn primary" data-action="recruit-offer" data-id="'+id+'">Recruit '+esc(p.name)+'</button></article>';
+    }).join("")+'</div><div class="actions"><button class="btn" data-action="leave-event">Leave without recruiting</button></div>';
+  }else if(event.type==="trader"){
+    if(event.selectedSpecies){
+      const p=species(event.selectedSpecies);
+      body='<div class="kicker">Pokémon trader</div><h2>Trade for '+esc(p.name)+'.</h2><div class="offer-row">'+showSprite(p.id,"down","reward-art")+'<div>'+pills(p.types)+'<p class="note">Choose a party Pokémon to send to reserve in exchange.</p></div></div><label class="note" for="trade-target">Trade away</label><select class="search" id="trade-target" style="display:block;margin:8px 0 14px;width:min(400px,100%)">'+run.party.map(m=>'<option value="'+m.uid+'" '+(event.tradeTargetUid===m.uid?"selected":"")+'>'+esc(m.name)+' · Lv.'+m.level+'</option>').join("")+'</select><div class="actions"><button class="btn primary" data-action="confirm-trade">Confirm trade</button><button class="btn" data-action="cancel-trade">Back</button></div>';
+    }else{
+      body='<div class="kicker">Pokémon trader</div><h2>Pick a trade offer.</h2><p class="muted">Choose one of two offered species, then select a current party Pokémon to trade away. Your outgoing Pokémon moves to reserve.</p><div class="event-grid">'+event.offers.map(id=>{
+        const p=species(id);store.profile.seen[id]=true;return '<article class="event-card">'+showSprite(id,"down","reward-art")+'<h3>'+esc(p.name)+'</h3>'+pills(p.types)+'<p>Level '+Math.max(4,avgLevel())+' · permanent recruit.</p><button class="btn primary" data-action="choose-trade" data-id="'+id+'">Offer trade</button></article>';
+      }).join("")+'</div><div class="actions"><button class="btn" data-action="leave-event">Leave trader</button></div>';
+    }
+  }else{
+    body='<div class="kicker">Poké Mart</div><h2>Spend coins. Prepare.</h2><p class="muted">Buy items or a passive run relic. Supplies persist until this run ends.</p><div class="event-grid">'+event.stock.map(it=>'<article class="event-card"><span class="tag">'+(it.id==="relic"?"RUN RELIC":"SUPPLY")+'</span><h3>'+esc(it.name)+' · '+it.price+' coins</h3><p>'+esc(it.desc)+'</p><button class="btn primary" data-action="buy" data-id="'+it.id+'" '+(run.money<it.price?"disabled":"")+'>Buy · '+it.price+'</button></article>').join("")+'</div><p class="note">Inventory: '+run.items.potion+' Potions · '+run.items.revive+' Revives · '+run.relics.length+' relics.</p><div class="actions"><button class="btn" data-action="leave-event">Leave shop →</button></div>';
+  }
+  return progressStats()+'<div class="heading"><div><div class="kicker">Special encounter · #'+enc.number+'</div><h1>'+esc(areaDef.name)+'</h1><p class="muted">A non-combat opportunity on your route.</p></div><span class="tag">SPECIAL EVENT</span></div><section class="panel"><div class="panel-body">'+body+'</div></section><div style="margin-top:14px">'+renderRoster()+'</div>';
+}
+function renderReward(){
+  const enc=curEncounter(),b=battle(),boss=b&&b.boss,r=enc.reward||{},captured=r.captured?species(r.captured):null;
+  const title=boss&&boss.kind==="gym"?"Badge earned.":boss&&boss.kind==="elite"?"Elite Four defeated.":boss&&boss.kind==="champion"?"Champion defeated.":r.captured?"Pokémon recruited.":"Encounter cleared.";
+  const desc=boss&&boss.kind==="gym"?"You earned the "+boss.badge+" Badge.":boss&&boss.kind==="elite"?"One step closer to the Champion.":boss&&boss.kind==="champion"?"The run is complete.":r.captured?"Your capture ended the wild battle and joined your collection.":"Your team survived. Check your HP and PP before the next fight.";
+  const result='<div class="kicker">Results · '+enc.number+'/130</div><h1 style="font-size:clamp(32px,5vw,54px);letter-spacing:-.06em;margin:8px 0">'+title+'</h1><p class="muted">'+esc(desc)+'</p><div class="kv-grid"><div class="kv"><span>Coins earned</span><b>+'+(r.coins||0)+'</b></div><div class="kv"><span>Total coins</span><b>'+run.money+'</b></div><div class="kv"><span>Party capacity</span><b>'+cap()+'</b></div><div class="kv"><span>Badges</span><b>'+run.badges.length+'/8</b></div></div>'+
+   (captured?'<div class="offer-row" style="margin-top:20px">'+showSprite(captured.id,"down","reward-art")+'<div><strong>'+esc(captured.name)+' joined the run.</strong><p class="note">Added to party or reserve depending on available party slots.</p></div></div>':"")+
+   '<div class="actions"><button class="btn primary" data-action="close-reward">Continue →</button><button class="btn" data-action="dex">Pokédex</button></div>';
+  return '<section class="panel"><div class="panel-body">'+result+'<div class="logs" style="margin-top:16px">'+(b?b.log.slice(-8).map(esc).join("\n"):"")+'</div></div></section><div style="margin-top:14px">'+renderRoster()+'</div>';
+}
+function renderComplete(){
+  const enc=curEncounter(),next=Math.min(130,run.encounterCount+1);
+  return progressStats()+'<div class="heading"><div><div class="kicker">Encounter resolved</div><h1>Catch your breath.</h1><p class="muted">Encounter '+(enc?enc.number:run.encounterCount)+' is complete. Your run is saved automatically.</p></div><span class="tag">'+run.money+' COINS</span></div><div class="actions"><button class="btn primary" data-action="next-encounter">Travel to encounter '+next+' →</button><button class="btn" data-action="dex">Pokédex</button></div><div style="margin-top:14px">'+renderRoster()+'</div>';
+}
+function renderDefeat(){
+  return '<section class="panel"><div class="panel-body"><div class="kicker">Run ended · Encounter '+run.encounterCount+'/130</div><h1 style="font-size:clamp(38px,7vw,72px);letter-spacing:-.07em;margin:12px 0">Your run ends here.</h1><p class="muted">Your active team was defeated. Your Pokédex, run statistics, and best encounter are saved; this run cannot continue.</p><div class="kv-grid"><div class="kv"><span>Encounters</span><b>'+run.encounterCount+'</b></div><div class="kv"><span>Badges</span><b>'+run.badges.length+'</b></div><div class="kv"><span>Captures</span><b>'+run.summary.captures+'</b></div><div class="kv"><span>Coins earned</span><b>'+run.summary.coinsEarned+'</b></div></div><div class="actions"><button class="btn primary" data-action="new-run">Start another run</button><button class="btn" data-action="menu">Main menu</button></div></div></section>';
+}
+function renderVictory(){
+  return '<section class="panel"><div class="panel-body"><div class="kicker">Run complete · Encounter 130</div><h1 style="font-size:clamp(42px,8vw,88px);letter-spacing:-.08em;margin:12px 0">KANTO<br><span style="color:var(--gold)">CHAMPION.</span></h1><p class="muted">You cleared 130 encounters, earned eight Gym badges, defeated the Elite Four, and beat the Champion.</p><div class="kv-grid"><div class="kv"><span>Encounters</span><b>130 / 130</b></div><div class="kv"><span>Badges</span><b>8 / 8</b></div><div class="kv"><span>League</span><b>4 / 4</b></div><div class="kv"><span>Captures</span><b>'+run.summary.captures+'</b></div></div><div class="actions"><button class="btn primary" data-action="finish-run">Return to title</button><button class="btn" data-action="dex">Pokédex</button></div></div></section>';
+}
+function renderRun(){
+  if(!run)return renderMenu();
+  let content="";
+  if(run.status==="dead")content=renderDefeat();
+  else if(run.status==="won")content=renderVictory();
+  else{
+    const enc=curEncounter();
+    if(!enc)content=progressStats()+'<div class="panel" style="margin-top:20px"><div class="panel-body"><div class="kicker">Run started</div><h1>Ready, Trainer?</h1><p class="muted">Your opening team is assembled. Enter the first encounter when ready.</p><button class="btn primary" data-action="next-encounter">Enter encounter 1 →</button></div></div><div style="margin-top:14px">'+renderRoster()+'</div>';
+    else if(enc.stage==="battle")content=progressStats()+encounterHeading(enc,battle())+'<div class="two-col">'+renderBattle()+'</div>';
+    else if(enc.stage==="event")content=renderSpecial();
+    else if(enc.stage==="reward")content=progressStats()+renderReward();
+    else if(enc.stage==="complete")content=renderComplete();
+    else content=renderDefeat();
+  }
+  return '<div>'+topMetrics()+'<div class="page">'+content+'</div></div>';
+}
+function render(){
+  if(!data)return;
+  if(screen==="menu")app.innerHTML=renderMenu();
+  else if(screen==="starter")app.innerHTML=renderStarter();
+  else if(screen==="dex")app.innerHTML=renderDex();
+  else app.innerHTML=renderRun();
+  drawBattleMap();
+}
+function startNewRun(){
+  if(starterIds.length!==3){notify("Choose exactly three Pokémon.");return;}
+  if(run&&run.status==="active"&&!confirm("Start a new run? This replaces your current run save."))return;
+  run=makeRun(starterIds);store.run=run;screen="run";save();render();
+}
+function currentSwapUid(){
+  const sel=document.querySelector('[data-role="swap-select"]:focus');return sel?sel.value:"";
+}
+function handleAction(btn){
+  const act=btn.dataset.action,id=Number(btn.dataset.id),value=btn.dataset.value;
+  if(act==="new-run"){starterIds=[1,4,7];starterQuery="";screen="starter";render();}
+  else if(act==="menu"){save();screen="menu";render();}
+  else if(act==="save-menu"){save();screen="menu";render();notify("Run saved in this browser.");}
+  else if(act==="continue-run"){screen="run";render();resumeBattle();}
+  else if(act==="dex"){dexQuery="";screen="dex";render();}
+  else if(act==="toggle-starter"){
+    if(starterIds.includes(id))starterIds=starterIds.filter(x=>x!==id);
+    else if(starterIds.length<3)starterIds.push(id);else notify("Choose exactly three Pokémon.");
+    render();
+  }
+  else if(act==="begin-run")startNewRun();
+  else if(act==="next-encounter")createNextEncounter();
+  else if(act==="select-move")selectMove(id);
+  else if(act==="confirm-move")confirmMove();
+  else if(act==="cancel-aim")cancelAim();
+  else if(act==="wait")doWait();
+  else if(act==="capture")playerCapture();
+  else if(act==="potion")usePotion();
+  else if(act==="recruit-offer"){recruit(id,avgLevel());endSpecial();}
+  else if(act==="choose-trade")chooseTrade(id);
+  else if(act==="confirm-trade")confirmTrade();
+  else if(act==="cancel-trade"){const e=curEncounter();if(e&&e.event){delete e.event.selectedSpecies;delete e.event.tradeTargetUid;}render();}
+  else if(act==="buy")buy(btn.dataset.id);
+  else if(act==="leave-event")endSpecial();
+  else if(act==="close-reward")closeReward();
+  else if(act==="finish-run"){run=null;store.run=null;save();screen="menu";render();}
+  else if(act==="add-reserve")swapReserve(btn.dataset.uid,"");
+  else if(act==="swap-reserve"){
+    const selector=document.querySelector('[data-role="swap-select"][data-reserve="'+btn.dataset.uid+'"]');
+    swapReserve(btn.dataset.uid,selector?selector.value:"");
+  }
+  else if(act==="revive")revive(btn.dataset.uid);
+}
+app.addEventListener("click",e=>{
+  const btn=e.target.closest("[data-action]");
+  if(btn){handleAction(btn);return;}
+  const canvas=e.target.closest("#map-canvas");
+  if(!canvas)return;
+  const b=battle(),a=activeMon();if(!b||!a||a.team!==0||b.busy)return;
+  const rect=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-rect.left)/rect.width*COLS),y=Math.floor((e.clientY-rect.top)/rect.height*ROWS);
+  if(x<0||y<0||x>=COLS||y>=ROWS)return;
+  if(b.phase==="move"){playerMoveTo(x,y);return;}
+  if(b.phase==="aim"&&b.selectedMoveId&&!isSelfMove(move(b.selectedMoveId))){
+    b.direction=directionTo(a,x,y);a.face=b.direction;drawBattleMap();
+  }
+});
+app.addEventListener("change",e=>{
+  if(e.target.id==="dex-search"){dexQuery=e.target.value;const pos=e.target.selectionStart;render();const q=document.getElementById("dex-search");if(q){q.focus();q.setSelectionRange(pos,pos);}}
+  if(e.target.id==="starter-search"){starterQuery=e.target.value;const pos=e.target.selectionStart;render();const q=document.getElementById("starter-search");if(q){q.focus();q.setSelectionRange(pos,pos);}}
+  if(e.target.id==="trade-target"){const ev=curEncounter()?.event;if(ev){ev.tradeTargetUid=e.target.value;save();}}
+});
+app.addEventListener("input",e=>{
+  if(e.target.id==="dex-search"){dexQuery=e.target.value;const pos=e.target.selectionStart;const top=window.scrollY;render();const q=document.getElementById("dex-search");if(q){q.focus();q.setSelectionRange(pos,pos);}window.scrollTo(0,top);}
+  if(e.target.id==="starter-search"){starterQuery=e.target.value;const pos=e.target.selectionStart;const top=window.scrollY;render();const q=document.getElementById("starter-search");if(q){q.focus();q.setSelectionRange(pos,pos);}window.scrollTo(0,top);}
+});
+app.addEventListener("mousemove",e=>{
+  const cv=e.target.closest("#map-canvas"),b=battle(),a=activeMon();
+  if(!cv||!b||!a||a.team!==0||b.phase!=="aim"||!b.selectedMoveId||isSelfMove(move(b.selectedMoveId))||b.busy)return;
+  const rect=cv.getBoundingClientRect(),x=Math.max(0,Math.min(COLS-1,Math.floor((e.clientX-rect.left)/rect.width*COLS))),y=Math.max(0,Math.min(ROWS-1,Math.floor((e.clientY-rect.top)/rect.height*ROWS)));
+  const dir=directionTo(a,x,y);
+  if(dir!==b.direction){b.direction=dir;a.face=dir;drawBattleMap();syncTokenPositions();}
+});
+window.addEventListener("keydown",e=>{
+  const b=battle(),a=activeMon();if(!b||!a||a.team!==0||b.phase!=="aim"||!b.selectedMoveId)return;
+  const key=e.key.toLowerCase(),keys={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right"};
+  if(keys[key]){e.preventDefault();b.direction=keys[key];a.face=b.direction;drawBattleMap();syncTokenPositions();}
+  if(key==="escape")cancelAim();
+});
+async function boot(){
+  try{
+    const [pRes,mRes,aRes]=await Promise.all([fetch("./data/pokemon.json"),fetch("./data/moves.json"),fetch("./data/areas.json")]);
+    if(!pRes.ok||!mRes.ok||!aRes.ok)throw Error("Could not load data JSON.");
+    const pJson=await pRes.json(),mJson=await mRes.json(),aJson=await aRes.json();
+    data={pokemon:pJson.pokemon,moves:mJson.moves,areas:aJson.areas,pokemonById:new Map(pJson.pokemon.map(p=>[p.id,p])),movesById:new Map(mJson.moves.map(m=>[m.id,m])),areasById:new Map(aJson.areas.map(a=>[a.id,a]))};
+    if(run&&run.status==="active")screen="menu";
+    render();
+  }catch(error){
+    console.error(error);
+    app.innerHTML='<div class="page"><section class="panel"><div class="panel-body"><h1>Could not load Kanto Tactics.</h1><p class="muted">Use a local web server to open the game so the JSON files can load.</p><p class="note">'+esc(error.message)+'</p></div></section></div>';
+  }
+}
+boot();
