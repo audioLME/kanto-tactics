@@ -588,7 +588,7 @@ function renderMenu(){
   const can=run&&run.status==="active";
   const caught=Object.keys(store.profile.caught).filter(k=>store.profile.caught[k]).length;
   return '<section class="title-screen">'+
-    '<div class="title-terrain"></div><div class="title-vignette"></div>'+
+    '<div class="title-terrain"></div><canvas id="title-world-canvas" class="title-world-canvas" aria-hidden="true"></canvas><div class="title-vignette"></div>'+
     '<div class="title-forest" aria-hidden="true">'+
       '<span class="title-tree tree-tall"></span><span class="title-tree tree-round"></span><span class="title-tree tree-pine"></span>'+
       '<span class="title-tree tree-round tree-right"></span><span class="title-tree tree-tall tree-right-2"></span><span class="title-bush"></span><span class="title-rock"></span>'+
@@ -783,7 +783,123 @@ function drawBattleMap(){
     });
   }
 }
-function syncTokenPositions(){
+function drawTitleWorld(){
+  const canvas=document.getElementById("title-world-canvas");if(!canvas)return;
+  const W=Math.max(320,canvas.clientWidth||window.innerWidth),H=Math.max(500,canvas.clientHeight||window.innerHeight);
+  if(canvas.width!==Math.round(W)||canvas.height!==Math.round(H)){canvas.width=Math.round(W);canvas.height=Math.round(H);}
+  const ctx=canvas.getContext("2d");ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=false;
+  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#72ace4");sky.addColorStop(.35,"#b5d9ef");sky.addColorStop(.56,"#d7e5d5");sky.addColorStop(1,"#326447");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  // Soft pixel-cloud banks and distant green ridges establish a scene before the foreground loads.
+  const cloud=(x,y,scale,alpha)=>{
+    ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle="#fff5e6";
+    [[0,9,34,13],[20,0,44,22],[47,6,38,17],[76,11,28,10]].forEach(([dx,dy,w,h])=>ctx.fillRect(x+dx*scale,y+dy*scale,w*scale,h*scale));
+    ctx.restore();
+  };
+  cloud(W*.05,H*.12,.75,.38);cloud(W*.46,H*.16,.62,.35);cloud(W*.73,H*.10,.85,.30);
+  ctx.fillStyle="#749d91";ctx.beginPath();ctx.moveTo(0,H*.42);ctx.lineTo(W*.09,H*.34);ctx.lineTo(W*.17,H*.40);ctx.lineTo(W*.28,H*.31);ctx.lineTo(W*.39,H*.39);ctx.lineTo(W*.49,H*.34);ctx.lineTo(W*.58,H*.41);ctx.lineTo(W*.73,H*.32);ctx.lineTo(W*.86,H*.40);ctx.lineTo(W,H*.36);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#61926d";ctx.beginPath();ctx.moveTo(0,H*.48);ctx.lineTo(W*.13,H*.40);ctx.lineTo(W*.25,H*.48);ctx.lineTo(W*.4,H*.39);ctx.lineTo(W*.54,H*.47);ctx.lineTo(W*.72,H*.41);ctx.lineTo(W*.87,H*.49);ctx.lineTo(W,H*.44);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+  const t=Math.max(34,Math.min(50,Math.round(W/34))),cols=Math.ceil(W/t)+1,rows=Math.ceil(H/t)+1;
+  const grass=TILE_IMAGES.grass;
+  const groundLine=Array.from({length:cols},(_,x)=>Math.floor(rows*.44+Math.sin(x*.27)*.7+Math.sin(x*.11)*.7));
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const px=x*t,py=y*t;
+    if(y>=groundLine[x]){
+      if(grass&&grass.complete&&grass.naturalWidth)ctx.drawImage(grass,px,py,t,t);
+      else{ctx.fillStyle="#72b269";ctx.fillRect(px,py,t,t);}
+      const n=tileMapHash(471,x,y,17);
+      if(n<3){ctx.fillStyle="rgba(20,54,32,.14)";ctx.fillRect(px+8+(n%3)*7,py+12+(n%2)*14,3,2);}
+    }
+  }
+  // A raised grassy ledge with layered rock bands, inspired by the original prototype scene.
+  const wallLeft=W*.02,wallRight=W*.69,wallTop=H*.36,wallBottom=H*.72;
+  ctx.save();ctx.beginPath();
+  ctx.moveTo(0,H*.46);ctx.lineTo(W*.10,H*.44);ctx.lineTo(W*.19,H*.47);ctx.lineTo(W*.28,H*.37);
+  ctx.lineTo(W*.41,H*.365);ctx.lineTo(W*.49,H*.40);ctx.lineTo(W*.61,H*.38);ctx.lineTo(wallRight,H*.43);
+  ctx.lineTo(W*.70,H*.58);ctx.lineTo(W*.735,H*.68);ctx.lineTo(W*.78,H*.78);ctx.lineTo(W*.80,H);ctx.lineTo(0,H);ctx.closePath();ctx.clip();
+  const rockGrad=ctx.createLinearGradient(0,wallTop,0,H);rockGrad.addColorStop(0,"#b9a27a");rockGrad.addColorStop(.45,"#98836a");rockGrad.addColorStop(.5,"#b6a181");rockGrad.addColorStop(.8,"#8b806c");rockGrad.addColorStop(1,"#685f51");
+  ctx.fillStyle=rockGrad;ctx.fillRect(0,wallTop,W,H-wallTop);
+  for(let y=wallTop;y<H;y+=Math.max(18,t*.48)){
+    ctx.fillStyle=y%3?"rgba(58,65,49,.19)":"rgba(246,220,166,.22)";ctx.fillRect(0,y,W,3);
+    const offset=(Math.floor(y/t)%2)*t*.5;
+    for(let x=-t;x<W;x+=t*1.2){
+      const bx=x+offset,by=y+4+(tileMapHash(99,Math.floor(x/t),Math.floor(y/t),7));
+      ctx.fillStyle=(Math.floor(x/t)+Math.floor(y/t))%3===0?"rgba(255,233,184,.18)":"rgba(47,57,49,.12)";
+      ctx.fillRect(bx,by,t*.72,t*.32);
+      ctx.fillStyle="rgba(36,52,44,.10)";ctx.fillRect(bx,by+t*.32,t*.72,2);
+    }
+  }
+  ctx.restore();
+  // Green sod caps the ledge; little atlas rocks sit against the exposed face.
+  ctx.strokeStyle="#4d8b4e";ctx.lineWidth=Math.max(8,t*.22);ctx.beginPath();
+  ctx.moveTo(0,H*.46);ctx.lineTo(W*.10,H*.44);ctx.lineTo(W*.19,H*.47);ctx.lineTo(W*.28,H*.37);ctx.lineTo(W*.41,H*.365);ctx.lineTo(W*.49,H*.40);ctx.lineTo(W*.61,H*.38);ctx.lineTo(wallRight,H*.43);ctx.stroke();
+  ctx.strokeStyle="#a0c96b";ctx.lineWidth=Math.max(2,t*.055);ctx.beginPath();
+  ctx.moveTo(0,H*.45);ctx.lineTo(W*.10,H*.43);ctx.lineTo(W*.19,H*.46);ctx.lineTo(W*.28,H*.36);ctx.lineTo(W*.41,H*.355);ctx.lineTo(W*.49,H*.39);ctx.lineTo(W*.61,H*.37);ctx.lineTo(wallRight,H*.42);ctx.stroke();
+  const maskWater=Array.from({length:rows},()=>Array(cols).fill(false));
+  const maskSand=Array.from({length:rows},()=>Array(cols).fill(false));
+  const maskPath=Array.from({length:rows},()=>Array(cols).fill(false));
+  const lakeX=cols*.59,lakeY=rows*.80,rx=cols*.18,ry=rows*.135;
+  const waterfallX=Math.round(cols*.66),fallStart=Math.round(rows*.40),fallEnd=Math.round(rows*.72);
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const dx=(x+.5-lakeX)/rx,dy=(y+.5-lakeY)/ry,d=dx*dx+dy*dy;
+    if(d<1.0)maskWater[y][x]=true;
+    else if(d<1.43&&y>rows*.60)maskSand[y][x]=true;
+    if(x>=waterfallX-1&&x<=waterfallX&&y>=fallStart&&y<=fallEnd)maskWater[y][x]=true;
+    const bend=rows*(.78+.035*Math.sin(x*.24));
+    if(x<lakeX-rx-1&&y>rows*.64&&Math.abs(y+.5-bend)<.72)maskPath[y][x]=true;
+  }
+  const drawMask=(img,mask)=>{
+    if(!img||!img.complete||!img.naturalWidth)return;
+    const same=(x,y)=>x>=0&&y>=0&&x<cols&&y<rows&&mask[y][x];
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(mask[y][x]){
+      for(let qy=0;qy<2;qy++)for(let qx=0;qx<2;qx++){
+        const hx=qx?1:-1,vy=qy?1:-1,h=same(x+hx,y),v=same(x,y+vy),d=same(x+hx,y+vy);let sx,sy;
+        if(h&&v){if(d){sx=1;sy=1;}else{[sx,sy]=[[4,2],[3,2],[4,1],[3,1]][qy*2+qx];}}
+        else if(h){sx=1;sy=qy?2:0;}
+        else if(v){sy=1;sx=qx?2:0;}
+        else{sx=qx?2:0;sy=qy?2:0;}
+        ctx.drawImage(img,sx*16,sy*16,16,16,x*t+qx*t/2,y*t+qy*t/2,t/2,t/2);
+      }
+    }
+  };
+  drawMask(TILE_IMAGES.sand_set,maskSand);drawMask(TILE_IMAGES.sand_set,maskPath);drawMask(TILE_IMAGES.water_set,maskWater);
+  // Waterfall from the plateau into the pool, with hard pixel highlights.
+  const fw=t*1.55,fx=waterfallX*t+t*.05,fy=H*.40,fh=Math.max(30,H*.33);
+  ctx.save();ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(fx+fw,fy);ctx.lineTo(fx+fw*.78,fy+fh*.74);ctx.lineTo(fx+fw*1.3,fy+fh);ctx.lineTo(fx-fw*.22,fy+fh);ctx.lineTo(fx+fw*.18,fy+fh*.70);ctx.closePath();ctx.clip();
+  const falls=ctx.createLinearGradient(fx,0,fx+fw,0);falls.addColorStop(0,"rgba(255,255,255,.78)");falls.addColorStop(.25,"rgba(114,207,241,.88)");falls.addColorStop(.5,"rgba(247,255,255,.95)");falls.addColorStop(.68,"rgba(91,181,223,.88)");falls.addColorStop(1,"rgba(226,250,255,.86)");
+  ctx.fillStyle=falls;ctx.fillRect(fx-fw,fy,fw*2,fh+10);
+  for(let n=0;n<10;n++){const xx=fx+tileMapHash(101,n,4,Math.max(1,Math.floor(fw-5)));ctx.fillStyle=n%2?"rgba(255,255,255,.72)":"rgba(65,168,215,.45)";ctx.fillRect(xx,fy+8+n*fh/10,Math.max(1,t*.035),fh/8);}
+  ctx.restore();
+  // Atlas props are placed in foot order, so foreground bushes and trees overlap naturally.
+  const props=[];
+  const add=(name,cx,bottom,scale=1,kind="tree")=>{const frame=TILE_ATLAS[name];if(!frame)return;const w=frame[2]*scale,h=frame[3]*scale;props.push({name,cx,bottom,w,h,kind});};
+  const plateauY=H*.38;
+  [
+    ["tree_tall",.045,.49,.95],["tree_round",.13,.47,.95],["tree_pine",.22,.45,.82],
+    ["tree_round",.30,.405,.76],["tree_pine",.39,.405,.82],["tree_tall",.51,.42,.90],
+    ["tree_round",.61,.435,.86],["tree_pine",.73,.48,.83],["tree_round",.86,.49,.95],["tree_tall",.96,.51,.78]
+  ].forEach(([n,x,y,s])=>add(n,W*x,H*y,(t/32)*s));
+  [
+    ["tree_pine",.04,.91,.94],["tree_round",.18,.98,.95],["tree_small",.29,.97,.95],
+    ["tree_pine",.88,.96,1.0],["tree_round",.99,.93,.88],
+    ["bush3",.26,.89,.98],["bush1",.39,.97,1.05],["bush4",.54,.98,1.0],
+    ["sun3",.09,.94,.95],["sun3",.36,.92,.72],["sun4",.48,.92,1.0],["fl_tall_b",.64,.94,1.6],
+    ["bush2",.75,.98,1.0],["bush5",.81,.95,.96],["rock_m1",.69,.89,1.25],["rock_g1",.25,.92,1.1]
+  ].forEach(([n,x,y,s])=>add(n,W*x,H*y,(t/32)*s,n.startsWith("tree")?"tree":"ground"));
+  props.sort((a,b)=>a.bottom-b.bottom).forEach(p=>{
+    const frame=TILE_ATLAS[p.name],img=TILE_IMAGES.atlas;if(!frame||!img||!img.complete)return;
+    ctx.save();ctx.imageSmoothingEnabled=false;
+    const x=p.cx*W-p.w/2,y=p.bottom-p.h;
+    if(p.kind==="tree"){
+      ctx.fillStyle="rgba(18,48,30,.30)";ctx.beginPath();ctx.ellipse(p.cx*W,p.bottom-2,p.w*.28,Math.max(3,t*.09),0,0,Math.PI*2);ctx.fill();
+      ctx.drawImage(img,frame[0],frame[1],frame[2],frame[3],x,y,p.w,p.h);
+    }else{
+      if(p.name.startsWith("rock_")){ctx.fillStyle="rgba(18,48,30,.24)";ctx.beginPath();ctx.ellipse(p.cx*W,p.bottom-1,p.w*.35,Math.max(2,t*.055),0,0,Math.PI*2);ctx.fill();}
+      ctx.drawImage(img,frame[0],frame[1],frame[2],frame[3],x,y,p.w,p.h);
+    }
+    ctx.restore();
+  });
+}function syncTokenPositions(){
   const b=battle();if(!b)return;
   b.mons.forEach(m=>{
     const el=document.querySelector('[data-token="'+m.uid+'"]');if(!el)return;
@@ -897,6 +1013,7 @@ function render(){
   if(settingsOpen)app.insertAdjacentHTML("beforeend",renderSettings());
   else if(pauseOpen)app.insertAdjacentHTML("beforeend",renderPause());
   drawBattleMap();
+  if(screen==="menu")drawTitleWorld();
 }
 function startNewRun(){
   if(starterIds.length!==3){notify("Choose exactly three Pokémon.");return;}
