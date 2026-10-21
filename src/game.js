@@ -1026,7 +1026,7 @@ function currentSwapUid(){
 function handleAction(btn){
   const act=btn.dataset.action,id=Number(btn.dataset.id);
   if(act==="toggle-settings"){settingsReturnToPause=pauseOpen;pauseOpen=false;settingsOpen=true;render();}
-  else if(act==="close-settings"){settingsOpen=false;pauseOpen=settingsReturnToPause;settingsReturnToPause=false;render();const b=battle();if(!pauseOpen&&b&&!b.activeId)beginNextTurn();}
+  else if(act==="close-settings"){settingsOpen=false;pauseOpen=settingsReturnToPause;settingsReturnToPause=false;render();const b=battle();if(screen==="run"&&!pauseOpen&&b&&!b.activeId)beginNextTurn();}
   else if(act==="pause-game"){settingsOpen=false;settingsReturnToPause=false;pauseOpen=!pauseOpen;render();}
   else if(act==="resume-game"){pauseOpen=false;render();const b=battle();if(b&&!b.activeId)beginNextTurn();}
   else if(act==="fullscreen"){toggleFullscreen();}
@@ -1105,9 +1105,10 @@ app.addEventListener("mousemove",e=>{
   const dir=directionTo(a,x,y);
   if(dir!==b.direction){b.direction=dir;a.face=dir;drawBattleMap();syncTokenPositions();}
 });
+window.addEventListener("resize",()=>{if(screen==="menu")drawTitleWorld();});
 window.addEventListener("keydown",e=>{
   if(e.key==="Escape"){
-    if(settingsOpen){settingsOpen=false;pauseOpen=settingsReturnToPause;settingsReturnToPause=false;render();const b=battle();if(!pauseOpen&&b&&!b.activeId)beginNextTurn();return;}
+    if(settingsOpen){settingsOpen=false;pauseOpen=settingsReturnToPause;settingsReturnToPause=false;render();const b=battle();if(screen==="run"&&!pauseOpen&&b&&!b.activeId)beginNextTurn();return;}
     if(pauseOpen){pauseOpen=false;render();const b=battle();if(b&&!b.activeId)beginNextTurn();return;}
     const b=battle();
     if(screen==="run"&&b&&b.phase==="aim"){cancelAim();return;}
