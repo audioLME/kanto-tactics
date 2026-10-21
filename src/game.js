@@ -806,7 +806,7 @@ function drawBattleMap(){
     canopies.sort((a,b)=>a.feet-b.feet).forEach(tree=>{
       const [sx,sy,sw,sh]=tree.frame,leafHeight=Math.max(1,sh-20);
       const overlap=b.mons.some(m=>m.hp>0&&m.x*t+ t>tree.x&&m.x*t<tree.x+tree.w&&m.y*t+t>tree.y&&m.y*t<tree.y+tree.h*(leafHeight/sh));
-      cc.save();cc.globalAlpha=overlap?.52:1;
+      cc.save();cc.globalAlpha=overlap ? 0.52 : 1;
       cc.drawImage(TILE_IMAGES.atlas,sx,sy,sw,leafHeight,tree.x,tree.y,tree.w,tree.h*(leafHeight/sh));
       cc.restore();
     });
