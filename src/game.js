@@ -889,12 +889,12 @@ function drawTitleWorld(){
   props.sort((a,b)=>a.bottom-b.bottom).forEach(p=>{
     const frame=TILE_ATLAS[p.name],img=TILE_IMAGES.atlas;if(!frame||!img||!img.complete)return;
     ctx.save();ctx.imageSmoothingEnabled=false;
-    const x=p.cx*W-p.w/2,y=p.bottom-p.h;
+    const x=p.cx-p.w/2,y=p.bottom-p.h;
     if(p.kind==="tree"){
-      ctx.fillStyle="rgba(18,48,30,.30)";ctx.beginPath();ctx.ellipse(p.cx*W,p.bottom-2,p.w*.28,Math.max(3,t*.09),0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="rgba(18,48,30,.30)";ctx.beginPath();ctx.ellipse(p.cx,p.bottom-2,p.w*.28,Math.max(3,t*.09),0,0,Math.PI*2);ctx.fill();
       ctx.drawImage(img,frame[0],frame[1],frame[2],frame[3],x,y,p.w,p.h);
     }else{
-      if(p.name.startsWith("rock_")){ctx.fillStyle="rgba(18,48,30,.24)";ctx.beginPath();ctx.ellipse(p.cx*W,p.bottom-1,p.w*.35,Math.max(2,t*.055),0,0,Math.PI*2);ctx.fill();}
+      if(p.name.startsWith("rock_")){ctx.fillStyle="rgba(18,48,30,.24)";ctx.beginPath();ctx.ellipse(p.cx,p.bottom-1,p.w*.35,Math.max(2,t*.055),0,0,Math.PI*2);ctx.fill();}
       ctx.drawImage(img,frame[0],frame[1],frame[2],frame[3],x,y,p.w,p.h);
     }
     ctx.restore();
