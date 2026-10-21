@@ -29,7 +29,7 @@ const BOSS = {
 };
 const BADGES = [["Boulder","Rock"],["Cascade","Water"],["Thunder","Electric"],["Rainbow","Grass"],["Soul","Poison"],["Marsh","Psychic"],["Volcano","Fire"],["Earth","Ground"]];
 const app=document.getElementById("app"),toastEl=document.getElementById("toast");
-let data=null,screen="menu",store=loadStore(),run=store.run,starterIds=[1,4,7],starterQuery="",dexQuery="",toastTimer=0,aiToken=0;
+let data=null,screen="menu",store=loadStore(),run=store.run,starterIds=[1,4,7],starterQuery="",dexQuery="",toastTimer=0,aiToken=0,settingsReturnToPause=false;
 
 function loadSettings(){
   try{return {...DEFAULT_SETTINGS,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")};}catch(_){return {...DEFAULT_SETTINGS};}
@@ -419,7 +419,7 @@ function skipBadStatus(a,b){
   return false;
 }
 function beginNextTurn(){
-  const b=battle();if(!b||b.result||b.busy||run.status!=="active")return;
+  const b=battle();if(!b||b.result||b.busy||run.status!=="active"||pauseOpen||settingsOpen)return;
   const w=winner(b);if(w){finishBattle(w);return;}
   if(b.activeId)return;
   const list=alive(b.mons).sort((a,c)=>a.nextTurn-c.nextTurn||c.speed-a.speed),a=list[0];
@@ -466,8 +466,9 @@ function chooseAI(actor,b){
   }
   return bestPos?{score:0,pos:bestPos.pos,id:null,d:directionTo({x:bestPos.pos.x,y:bestPos.pos.y},foes[0].x,foes[0].y)}:null;
 }
-async function runAITurn(battleId,actorUid){
+async async function runAITurn(battleId,actorUid){
   const b=battle();if(!b||b.id!==battleId||b.result)return;
+  while(pauseOpen||settingsOpen){await wait(100);if(!battle()||battle().id!==battleId||b.result)return;}
   const a=b.mons.find(m=>m.uid===actorUid&&m.hp>0);
   if(!a){b.busy=false;b.activeId=null;beginNextTurn();return;}
   const plan=chooseAI(a,b);
@@ -475,12 +476,14 @@ async function runAITurn(battleId,actorUid){
   if(plan.pos&&plan.pos.d>0){
     const reach=reachableMap(b.map,b.mons,a),path=(reach[plan.pos.x+","+plan.pos.y]||{}).path||[];
     for(const step of path){
+      while(pauseOpen||settingsOpen){await wait(100);if(battle()!==b||b.result)return;}
       if(battle()!==b||b.result)return;
       const nx=step[0],ny=step[1],dx=nx-a.x,dy=ny-a.y;
       a.face=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
       a.x=nx;a.y=ny;syncTokenPositions();await wait(70);
     }
   }
+  while(pauseOpen||settingsOpen){await wait(100);if(!battle()||battle().id!==battleId||b.result)return;}
   if(!battle()||battle().id!==battleId||b.result)return;
   b.busy=false;
   if(plan.id)resolveMove(a,plan.id,plan.d);
@@ -804,10 +807,10 @@ function currentSwapUid(){
 }
 function handleAction(btn){
   const act=btn.dataset.action,id=Number(btn.dataset.id);
-  if(act==="toggle-settings"){pauseOpen=false;settingsOpen=true;render();}
-  else if(act==="close-settings"){settingsOpen=false;render();}
-  else if(act==="pause-game"){settingsOpen=false;pauseOpen=!pauseOpen;render();}
-  else if(act==="resume-game"){pauseOpen=false;render();}
+  if(act==="toggle-settings"){settingsReturnToPause=pauseOpen;pauseOpen=false;settingsOpen=true;aiToken++;render();}
+  else if(act==="close-settings"){settingsOpen=false;pauseOpen=settingsReturnToPause;settingsReturnToPause=false;render();if(!pauseOpen)resumeBattle();}
+  else if(act==="pause-game"){settingsOpen=false;settingsReturnToPause=false;pauseOpen=!pauseOpen;if(pauseOpen)aiToken++;else resumeBattle();render();}
+  else if(act==="resume-game"){pauseOpen=false;render();const b=battle();if(b){if(!b.activeId)beginNextTurn();else{const a=b.mons.find(m=>m.uid===b.activeId&&m.hp>0);if(a&&a.team===1){b.busy=true;runAITurn(b.id,a.uid);}}}}
   else if(act==="fullscreen"){toggleFullscreen();}
   else if(act==="new-run"){starterIds=[1,4,7];starterQuery="";settingsOpen=false;pauseOpen=false;screen="starter";render();}
   else if(act==="menu"){save();settingsOpen=false;pauseOpen=false;screen="menu";render();}
@@ -886,8 +889,8 @@ app.addEventListener("mousemove",e=>{
 });
 window.addEventListener("keydown",e=>{
   if(e.key==="Escape"){
-    if(settingsOpen){settingsOpen=false;render();return;}
-    if(pauseOpen){pauseOpen=false;render();return;}
+    if(settingsOpen){settingsOpen=false;pauseOpen=settingsReturnToPause;settingsReturnToPause=false;render();if(!pauseOpen)resumeBattle();return;}
+    if(pauseOpen){pauseOpen=false;render();const pausedBattle=battle();if(pausedBattle&&!pausedBattle.activeId)beginNextTurn();else if(pausedBattle){const active=pausedBattle.mons.find(m=>m.uid===pausedBattle.activeId&&m.hp>0);if(active&&active.team===1){pausedBattle.busy=true;runAITurn(pausedBattle.id,active.uid);}}return;}
     const b=battle();
     if(screen==="run"&&b&&b.phase==="aim"){cancelAim();return;}
     if(screen==="run"){pauseOpen=true;render();return;}
