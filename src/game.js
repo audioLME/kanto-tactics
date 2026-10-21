@@ -672,35 +672,6 @@ function drawAutoTerrain(ctx,setName,kind,b,x,y){
     ctx.drawImage(img,sx*16,sy*16,16,16,x*TILE+qx*half,y*TILE+qy*half,half,half);
   }
 }
-function tileMapHash(seed,x,y,n){
-  let v=(Math.imul((x+1)^seed,374761393)+Math.imul((y+7),668265263))|0;
-  v=Math.imul(v^(v>>>13),1274126177);
-  return Math.abs((v^(v>>>16))|0)%n;
-}
-function drawAtlasSprite(ctx,name,x,y,wOverride,hOverride,clipTop=0,alpha=1){
-  const img=TILE_IMAGES.atlas,frame=TILE_ATLAS[name];
-  if(!img||!img.complete||!img.naturalWidth||!frame)return;
-  const [sx,sy,sw,sh]=frame,scale=TILE/32,w=wOverride||sw*scale,h=hOverride||sh*scale;
-  ctx.save();ctx.globalAlpha=alpha;ctx.imageSmoothingEnabled=false;
-  if(clipTop>0){
-    const ch=Math.max(1,sh-clipTop);
-    ctx.drawImage(img,sx,sy+clipTop,sw,ch,x,y,w,h*(ch/sh));
-  }else ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);
-  ctx.restore();
-}
-function drawAutoTerrain(ctx,setName,kind,b,x,y){
-  const img=TILE_IMAGES[setName];if(!img||!img.complete||!img.naturalWidth)return;
-  const same=(cx,cy)=>cx<0||cy<0||cx>=COLS||cy>=ROWS||b.map.cells[cy][cx].terrain===kind;
-  const half=TILE/2;
-  for(let qy=0;qy<2;qy++)for(let qx=0;qx<2;qx++){
-    const hx=qx?1:-1,vy=qy?1:-1,h=same(x+hx,y),v=same(x,y+vy),d=same(x+hx,y+vy);let sx,sy;
-    if(h&&v){if(d){sx=1;sy=1;}else{[sx,sy]=[[4,2],[3,2],[4,1],[3,1]][qy*2+qx];}}
-    else if(h){sx=1;sy=qy?2:0;}
-    else if(v){sy=1;sx=qx?2:0;}
-    else{sx=qx?2:0;sy=qy?2:0;}
-    ctx.drawImage(img,sx*16,sy*16,16,16,x*TILE+qx*half,y*TILE+qy*half,half,half);
-  }
-}
 function drawBattleMap(){
   const canvas=document.getElementById("map-canvas"),b=battle();if(!canvas||!b)return;
   const ctx=canvas.getContext("2d"),areaDef=currentArea(),palette=areaDef.palette||{},t=TILE,theme=areaDef.theme||"meadow";
