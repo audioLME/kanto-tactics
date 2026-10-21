@@ -672,12 +672,48 @@ function drawAutoTerrain(ctx,setName,kind,b,x,y){
     ctx.drawImage(img,sx*16,sy*16,16,16,x*TILE+qx*half,y*TILE+qy*half,half,half);
   }
 }
+function tileMapHash(seed,x,y,n){
+  let v=(Math.imul((x+1)^seed,374761393)+Math.imul((y+7),668265263))|0;
+  v=Math.imul(v^(v>>>13),1274126177);
+  return Math.abs((v^(v>>>16))|0)%n;
+}
+function drawAtlasSprite(ctx,name,x,y,wOverride,hOverride,clipTop=0,alpha=1){
+  const img=TILE_IMAGES.atlas,frame=TILE_ATLAS[name];
+  if(!img||!img.complete||!img.naturalWidth||!frame)return;
+  const [sx,sy,sw,sh]=frame,scale=TILE/32,w=wOverride||sw*scale,h=hOverride||sh*scale;
+  ctx.save();ctx.globalAlpha=alpha;ctx.imageSmoothingEnabled=false;
+  if(clipTop>0){
+    const ch=Math.max(1,sh-clipTop);
+    ctx.drawImage(img,sx,sy+clipTop,sw,ch,x,y,w,h*(ch/sh));
+  }else ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);
+  ctx.restore();
+}
+function drawAutoTerrain(ctx,setName,kind,b,x,y){
+  const img=TILE_IMAGES[setName];if(!img||!img.complete||!img.naturalWidth)return;
+  const same=(cx,cy)=>cx<0||cy<0||cx>=COLS||cy>=ROWS||b.map.cells[cy][cx].terrain===kind;
+  const half=TILE/2;
+  for(let qy=0;qy<2;qy++)for(let qx=0;qx<2;qx++){
+    const hx=qx?1:-1,vy=qy?1:-1,h=same(x+hx,y),v=same(x,y+vy),d=same(x+hx,y+vy);let sx,sy;
+    if(h&&v){if(d){sx=1;sy=1;}else{[sx,sy]=[[4,2],[3,2],[4,1],[3,1]][qy*2+qx];}}
+    else if(h){sx=1;sy=qy?2:0;}
+    else if(v){sy=1;sx=qx?2:0;}
+    else{sx=qx?2:0;sy=qy?2:0;}
+    ctx.drawImage(img,sx*16,sy*16,16,16,x*TILE+qx*half,y*TILE+qy*half,half,half);
+  }
+}
 function drawBattleMap(){
   const canvas=document.getElementById("map-canvas"),b=battle();if(!canvas||!b)return;
   const ctx=canvas.getContext("2d"),areaDef=currentArea(),palette=areaDef.palette||{},t=TILE,theme=areaDef.theme||"meadow";
   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;
   const grass=TILE_IMAGES.grass,tallFront=TILE_IMAGES.tgf,tallBack=TILE_IMAGES.tgb;
   const wooded=/forest|meadow|garden|grass|poison|graveyard|route|outskirts/i.test(theme);
+  const canopies=[];
+  const paintTree=(name,px,py)=>{
+    const frame=TILE_ATLAS[name];if(!frame)return;
+    const w=frame[2]*t/32,h=frame[3]*t/32,dx=px+(t-w)/2,dy=py+t-h+3;
+    drawAtlasSprite(ctx,name,dx,dy,w,h);
+    canopies.push({frame,x:dx,y:dy,w,h,feet:py+t});
+  };
   for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
     const c=b.map.cells[y][x],px=x*t,py=y*t;
     if(c.terrain==="ground"){
@@ -685,7 +721,10 @@ function drawBattleMap(){
       else{ctx.fillStyle=palette.ground||"#92bf79";ctx.fillRect(px,py,t,t);}
       const v=tileMapHash(b.map.seed,x,y,11);
       if(v<3){ctx.fillStyle="rgba(20,54,32,.16)";ctx.fillRect(px+7+v*7,py+9+(v%3)*11,4,3);}
-      if(c.decor==="flower"&&!c.blocked)drawAtlasSprite(ctx,(x+y)%2?"fl_p":"fl_b",px+t*.33,py+t*.44,t*.30,t*.24);
+      if(c.decor==="flower"&&!c.blocked){
+        if(tileMapHash(b.map.seed,x+13,y+5,7)===0)drawAtlasSprite(ctx,"sun3",px+t*.05,py+t*.20,t*.90,t*.78);
+        else drawAtlasSprite(ctx,["fl_p","fl_b","fl_p2","fl_b2","fl_w1","fl_w2"][tileMapHash(b.map.seed,x,y,6)],px+t*.30,py+t*.48,t*.42,t*.32);
+      }
     }else if(c.terrain==="path"){
       drawAutoTerrain(ctx,"sand_set","path",b,x,y);
     }else if(c.terrain==="water"){
@@ -705,19 +744,23 @@ function drawBattleMap(){
       ctx.fillStyle="#965747";ctx.fillRect(px,py,t,t);ctx.fillStyle="#d89b5e";ctx.fillRect(px+8,py+12,18,4);ctx.fillRect(px+28,py+34,14,3);
     }
   }
-  // Tree, bush and rock props use the exact atlas sprites embedded in the original prototype.
+  // Environmental props are real sprite-sheet art from the original prototype.
   for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
     const c=b.map.cells[y][x],px=x*t,py=y*t,edge=(y===0||y===ROWS-1);
     if(wooded&&edge&&tileMapHash(b.map.seed,x,y,5)<3){
       const variants=["tree_round","tree_pine","tree_small","tree_tall"];
-      const tree=variants[tileMapHash(b.map.seed,x+3,y+9,variants.length)],frame=TILE_ATLAS[tree];
-      if(frame){const w=frame[2]*t/32,h=frame[3]*t/32;drawAtlasSprite(ctx,tree,px+(t-w)/2,py+t-h+3,w,h);}
+      paintTree(variants[tileMapHash(b.map.seed,x+3,y+9,variants.length)],px,py);
     }
     if(c.blocked){
-      if(wooded&&tileMapHash(b.map.seed,x,y,4)!==0){
-        const variants=["tree_round","tree_pine","tree_small","tree_tall"];
-        const tree=variants[tileMapHash(b.map.seed,x+5,y+2,variants.length)],frame=TILE_ATLAS[tree];
-        if(frame){const w=frame[2]*t/32,h=frame[3]*t/32;drawAtlasSprite(ctx,tree,px+(t-w)/2,py+t-h+3,w,h);}
+      const roll=tileMapHash(b.map.seed,x+4,y+11,8);
+      if(wooded&&roll<5){
+        if(roll===0){
+          const bush=["bush1","bush2","bush3","bush4","bush5"][tileMapHash(b.map.seed,x,y,5)];
+          drawAtlasSprite(ctx,bush,px+t*.05,py+t*.32,t*.90,t*.70);
+        }else{
+          const trees=["tree_round","tree_pine","tree_small","tree_tall"];
+          paintTree(trees[tileMapHash(b.map.seed,x+5,y+2,trees.length)],px,py);
+        }
       }else{
         const rock=c.decor==="crystal"?"rock_b1":(["rock_g1","rock_m1","rock_b2","rock_g2","rock_m2"][tileMapHash(b.map.seed,x,y,5)]);
         drawAtlasSprite(ctx,rock,px+t*.08,py+t*.44,t*.84,t*.72);
@@ -755,6 +798,18 @@ function drawBattleMap(){
     for(let x=0;x<=COLS;x++){ctx.moveTo(x*t+.5,0);ctx.lineTo(x*t+.5,ROWS*t);}
     for(let y=0;y<=ROWS;y++){ctx.moveTo(0,y*t+.5);ctx.lineTo(COLS*t,y*t+.5);}
     ctx.stroke();
+  }
+  // Draw tree canopies above Pokémon, fading them slightly when a Pokémon stands beneath.
+  const canopy=document.getElementById("canopy-canvas");
+  if(canopy){
+    const cc=canopy.getContext("2d");cc.clearRect(0,0,canopy.width,canopy.height);cc.imageSmoothingEnabled=false;
+    canopies.sort((a,b)=>a.feet-b.feet).forEach(tree=>{
+      const [sx,sy,sw,sh]=tree.frame,leafHeight=Math.max(1,sh-20);
+      const overlap=b.mons.some(m=>m.hp>0&&m.x*t+ t>tree.x&&m.x*t<tree.x+tree.w&&m.y*t+t>tree.y&&m.y*t<tree.y+tree.h*(leafHeight/sh));
+      cc.save();cc.globalAlpha=overlap?.52:1;
+      cc.drawImage(TILE_IMAGES.atlas,sx,sy,sw,leafHeight,tree.x,tree.y,tree.w,tree.h*(leafHeight/sh));
+      cc.restore();
+    });
   }
 }
 function syncTokenPositions(){
@@ -798,7 +853,7 @@ function renderBattle(){
     '<header class="game-topbar"><div class="game-top-left"><span class="game-logo-mark">KT</span><div class="game-location"><span class="game-eyebrow">KANTO FIELD OPERATIONS</span><b>'+esc(areaDef.name)+'</b></div></div>'+
     '<div class="game-top-center"><span class="hud-chip">ENCOUNTER <b>'+enc.number+'</b> / 130</span><span class="hud-chip">'+run.badges.length+'/8 BADGES</span><span class="hud-chip">'+run.money+' COINS</span></div>'+
     '<div class="game-top-right"><button class="game-icon-button" data-action="pause-game" title="Pause (Esc)">Ⅱ</button><button class="game-icon-button" data-action="toggle-settings" title="Settings">⚙</button><button class="game-icon-button" data-action="fullscreen" title="Fullscreen">⛶</button></div></header>'+
-    '<div class="battle-board-shell"><div class="board-frame"><div class="board-scene-title"><span>'+esc(boss?boss.role:b.type==="wild"?"WILD POKÉMON":"TRAINER BATTLE")+'</span><span>'+encounterLabel(enc.number)+'</span></div><div class="board" style="position:relative;aspect-ratio:'+COLS+'/'+ROWS+'"><canvas id="map-canvas" width="'+(COLS*TILE)+'" height="'+(ROWS*TILE)+'"></canvas>'+renderTokens(b)+'</div><div class="board-scene-foot"><span>◈ '+esc(areaDef.name.toUpperCase())+'</span><span>CLICK BLUE TILE TO MOVE · CLICK A TILE TO AIM</span></div></div></div>'+
+    '<div class="battle-board-shell"><div class="board-frame"><div class="board-scene-title"><span>'+esc(boss?boss.role:b.type==="wild"?"WILD POKÉMON":"TRAINER BATTLE")+'</span><span>'+encounterLabel(enc.number)+'</span></div><div class="board" style="position:relative;aspect-ratio:'+COLS+'/'+ROWS+'"><canvas id="map-canvas" width="'+(COLS*TILE)+'" height="'+(ROWS*TILE)+'"></canvas>'+renderTokens(b)+'<canvas id="canopy-canvas" width="'+(COLS*TILE)+'" height="'+(ROWS*TILE)+'" aria-hidden="true"></canvas></div><div class="board-scene-foot"><span>◈ '+esc(areaDef.name.toUpperCase())+'</span><span>CLICK BLUE TILE TO MOVE · CLICK A TILE TO AIM</span></div></div></div>'+
     '<aside class="battle-side-hud">'+
       '<section class="game-window turn-window"><div class="game-window-title"><span>TURN ORDER</span><small>SPD</small></div>'+turnBar(b)+'</section>'+
       '<section class="game-window active-window"><div class="game-window-title"><span>ACTIVE POKÉMON</span><small>YOUR TURN</small></div>'+activeBody+'</section>'+
