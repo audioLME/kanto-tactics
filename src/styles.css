@@ -463,3 +463,16 @@ img{image-rendering:pixelated}
   .result-emblem{width:52px;height:52px;margin-bottom:12px}
   .field-dialog-actions .game-button{flex:1}
 }
+
+
+/* The HUD size option scales actual interface metrics, not just an unused variable. */
+.game-topbar .game-logo-mark{width:calc(38px * var(--hud-scale));height:calc(38px * var(--hud-scale));font-size:calc(19px * var(--hud-scale))}
+.game-topbar .hud-chip{min-height:calc(29px * var(--hud-scale));padding:calc(6px * var(--hud-scale)) calc(9px * var(--hud-scale));font-size:calc(9px * var(--hud-scale))}
+.game-topbar .game-icon-button{width:calc(38px * var(--hud-scale));height:calc(38px * var(--hud-scale));font-size:calc(16px * var(--hud-scale))}
+.game-window-title{font-size:calc(9px * var(--hud-scale));padding:calc(10px * var(--hud-scale)) calc(12px * var(--hud-scale))}
+.active-pokemon-sprite{width:calc(76px * var(--hud-scale));height:calc(76px * var(--hud-scale))}
+.action-window .move{min-height:calc(66px * var(--hud-scale));padding:calc(9px * var(--hud-scale))}
+.enemy-mini-sprite{width:calc(48px * var(--hud-scale));height:calc(48px * var(--hud-scale))}
+.game-badge{width:calc(27px * var(--hud-scale));height:calc(27px * var(--hud-scale))}
+.battle-log-window .game-window-title{padding:calc(7px * var(--hud-scale)) calc(12px * var(--hud-scale))}
+.game-battle-log{font-size:calc(10px * var(--hud-scale))}
