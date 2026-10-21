@@ -466,7 +466,7 @@ function chooseAI(actor,b){
   }
   return bestPos?{score:0,pos:bestPos.pos,id:null,d:directionTo({x:bestPos.pos.x,y:bestPos.pos.y},foes[0].x,foes[0].y)}:null;
 }
-async async function runAITurn(battleId,actorUid){
+async function runAITurn(battleId,actorUid){
   const b=battle();if(!b||b.id!==battleId||b.result)return;
   while(pauseOpen||settingsOpen){await wait(100);if(!battle()||battle().id!==battleId||b.result)return;}
   const a=b.mons.find(m=>m.uid===actorUid&&m.hp>0);
