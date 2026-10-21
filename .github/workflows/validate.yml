@@ -1,0 +1,28 @@
+name: Validate Kanto Tactics
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Check JavaScript module syntax
+        run: |
+          node --input-type=module --check < src/game.js
+          node --input-type=module --check < src/core.js
+          node --input-type=module --check < src/tilesets.js
+      - name: Validate game data JSON
+        run: |
+          node -e "for (const f of ['data/pokemon.json','data/moves.json','data/areas.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
+      - name: Verify restored tile asset exports
+        run: |
+          grep -q 'export const TILE_ART' src/tilesets.js
+          grep -q 'export const TILE_ATLAS' src/tilesets.js
