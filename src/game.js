@@ -807,10 +807,10 @@ function currentSwapUid(){
 }
 function handleAction(btn){
   const act=btn.dataset.action,id=Number(btn.dataset.id);
-  if(act==="toggle-settings"){settingsReturnToPause=pauseOpen;pauseOpen=false;settingsOpen=true;aiToken++;render();}
-  else if(act==="close-settings"){settingsOpen=false;pauseOpen=settingsReturnToPause;settingsReturnToPause=false;render();if(!pauseOpen)resumeBattle();}
-  else if(act==="pause-game"){settingsOpen=false;settingsReturnToPause=false;pauseOpen=!pauseOpen;if(pauseOpen)aiToken++;else resumeBattle();render();}
-  else if(act==="resume-game"){pauseOpen=false;render();const b=battle();if(b){if(!b.activeId)beginNextTurn();else{const a=b.mons.find(m=>m.uid===b.activeId&&m.hp>0);if(a&&a.team===1){b.busy=true;runAITurn(b.id,a.uid);}}}}
+  if(act==="toggle-settings"){settingsReturnToPause=pauseOpen;pauseOpen=false;settingsOpen=true;render();}
+  else if(act==="close-settings"){settingsOpen=false;pauseOpen=settingsReturnToPause;settingsReturnToPause=false;render();const b=battle();if(!pauseOpen&&b&&!b.activeId)beginNextTurn();}
+  else if(act==="pause-game"){settingsOpen=false;settingsReturnToPause=false;pauseOpen=!pauseOpen;render();}
+  else if(act==="resume-game"){pauseOpen=false;render();const b=battle();if(b&&!b.activeId)beginNextTurn();}
   else if(act==="fullscreen"){toggleFullscreen();}
   else if(act==="new-run"){starterIds=[1,4,7];starterQuery="";settingsOpen=false;pauseOpen=false;screen="starter";render();}
   else if(act==="menu"){save();settingsOpen=false;pauseOpen=false;screen="menu";render();}
@@ -889,8 +889,8 @@ app.addEventListener("mousemove",e=>{
 });
 window.addEventListener("keydown",e=>{
   if(e.key==="Escape"){
-    if(settingsOpen){settingsOpen=false;pauseOpen=settingsReturnToPause;settingsReturnToPause=false;render();if(!pauseOpen)resumeBattle();return;}
-    if(pauseOpen){pauseOpen=false;render();const pausedBattle=battle();if(pausedBattle&&!pausedBattle.activeId)beginNextTurn();else if(pausedBattle){const active=pausedBattle.mons.find(m=>m.uid===pausedBattle.activeId&&m.hp>0);if(active&&active.team===1){pausedBattle.busy=true;runAITurn(pausedBattle.id,active.uid);}}return;}
+    if(settingsOpen){settingsOpen=false;pauseOpen=settingsReturnToPause;settingsReturnToPause=false;render();const b=battle();if(!pauseOpen&&b&&!b.activeId)beginNextTurn();return;}
+    if(pauseOpen){pauseOpen=false;render();const b=battle();if(b&&!b.activeId)beginNextTurn();return;}
     const b=battle();
     if(screen==="run"&&b&&b.phase==="aim"){cancelAim();return;}
     if(screen==="run"){pauseOpen=true;render();return;}
