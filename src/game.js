@@ -60,8 +60,8 @@ function toggleFullscreen(){
 }
 
 function loadStore(){
-  try{const x=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");if(x&&x.version===1){x.profile=x.profile||{};x.profile.runs=x.profile.runs||0;x.profile.wins=x.profile.wins||0;x.profile.bestEncounter=x.profile.bestEncounter||0;x.profile.caught=x.profile.caught||{};x.profile.seen=x.profile.seen||{};return x;}}catch(e){console.warn("Save load failed",e);}
-  return {version:1,profile:{runs:0,wins:0,bestEncounter:0,caught:{},seen:{}},run:null};
+  try{const x=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");if(x&&x.version===1){x.profile=x.profile||{};x.profile.runs=x.profile.runs||0;x.profile.wins=x.profile.wins||0;x.profile.bestEncounter=x.profile.bestEncounter||0;x.profile.caught=x.profile.caught||{};x.profile.seen=x.profile.seen||{};x.profile.unlocked=x.profile.unlocked||{1:true,4:true,7:true};x.profile.unlocked[1]=true;x.profile.unlocked[4]=true;x.profile.unlocked[7]=true;return x;}}catch(e){console.warn("Save load failed",e);}
+  return {version:1,profile:{runs:0,wins:0,bestEncounter:0,caught:{},seen:{},unlocked:{1:true,4:true,7:true}},run:null};
 }
 function save(){
   store.run=run;
@@ -70,6 +70,7 @@ function save(){
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function number3(id){return String(id).padStart(3,"0");}
 function species(id){return data.pokemonById.get(Number(id));}
+function isSpeciesUnlocked(id){id=Number(id);return [1,4,7].includes(id)||Boolean(store.profile.unlocked&&store.profile.unlocked[id]);}
 function spriteUrl(id,dir="down"){const p=species(id);if(!p)return "";return "https://raw.githubusercontent.com/teobz/pkmn-hgss-animated-overworld-sprites/main/APNG/by-variant/regular/"+p.spriteFolder+"/"+dir+".png";}
 function move(id){return data.movesById.get(Number(id));}
 function area(id){return data.areasById.get(id);}
@@ -232,7 +233,7 @@ function finishBattle(outcome,captured){
     healAfterWin(isBoss);
     if(captured){
       const where=addOwned(captured);
-      store.profile.caught[captured.speciesId]=true;store.profile.seen[captured.speciesId]=true;
+      store.profile.caught[captured.speciesId]=true;store.profile.seen[captured.speciesId]=true;store.profile.unlocked[captured.speciesId]=true;
       run.summary.captures++;addLog(captured.name+" joined your "+where+".");
     }
     if(boss&&boss.kind==="gym"){
@@ -510,7 +511,7 @@ function endSpecial(){
 }
 function recruit(id,level){
   const mon=createCreature(id,Math.max(4,Math.min(35,level||avgLevel())),data,0);
-  const dest=addOwned(mon);store.profile.caught[id]=true;store.profile.seen[id]=true;
+  const dest=addOwned(mon);store.profile.caught[id]=true;store.profile.seen[id]=true;store.profile.unlocked[id]=true;
   notify(mon.name+" joined your "+dest+".");
 }
 function buy(itemId){
@@ -532,7 +533,7 @@ function confirmTrade(){
   if(index<0){notify("Choose a Pokémon from your party to trade.");return;}
   const old=run.party[index],incoming=createCreature(event.selectedSpecies,Math.max(4,Math.min(35,avgLevel())),data,0);
   run.party[index]=incoming;old.uid=uid("reserve");old.x=0;old.y=0;old.status=null;run.reserve.push(old);
-  store.profile.caught[incoming.speciesId]=true;store.profile.seen[incoming.speciesId]=true;
+  store.profile.caught[incoming.speciesId]=true;store.profile.seen[incoming.speciesId]=true;store.profile.unlocked[incoming.speciesId]=true;
   addLog("Traded "+old.name+" for "+incoming.name+".");notify("Trade complete: "+incoming.name+" joins the party.");endSpecial();
 }
 function swapReserve(reserveUid,replaceUid){
@@ -614,13 +615,18 @@ function renderMenu(){
 function renderStarter(){
   const chosen=new Set(starterIds),query=starterQuery.trim().toLowerCase();
   const list=data.pokemon.filter(p=>!query||p.name.toLowerCase().includes(query)||String(p.id).includes(query)||p.types.some(t=>t.toLowerCase().includes(query)));
-  const grid=list.map(p=>'<button class="mon-card '+(chosen.has(p.id)?"selected":"")+'" data-action="toggle-starter" data-id="'+p.id+'"><span class="num">#'+number3(p.id)+(chosen.has(p.id)?" · SELECTED":"")+'</span>'+showSprite(p.id,"down","mon-art")+'<strong>'+esc(p.name)+'</strong>'+pills(p.types)+'</button>').join("");
+  const unlockedCount=data.pokemon.filter(p=>isSpeciesUnlocked(p.id)).length;
+  const grid=list.map(p=>{
+    const unlocked=isSpeciesUnlocked(p.id),selected=chosen.has(p.id),cls="mon-card "+(selected?"selected ":"")+(unlocked?"":"locked");
+    if(!unlocked)return '<button type="button" class="'+cls+'" disabled aria-label="'+esc(p.name)+' locked"><span class="num">#'+number3(p.id)+' · LOCKED</span>'+showSprite(p.id,"down","mon-art")+'<strong>'+esc(p.name)+'</strong><span class="starter-lock">▣ LOCKED</span><small class="unlock-hint">Catch or recruit to unlock</small>'+pills(p.types)+'</button>';
+    return '<button type="button" class="'+cls+'" data-action="toggle-starter" data-id="'+p.id+'"><span class="num">#'+number3(p.id)+(selected?" · SELECTED":"")+'</span>'+showSprite(p.id,"down","mon-art")+'<strong>'+esc(p.name)+'</strong>'+pills(p.types)+'</button>';
+  }).join("");
   return '<section class="subscreen-screen">'+
     '<div class="subscreen-topbar"><button class="game-button" data-action="menu">← BACK</button><div class="subscreen-heading"><span>NEW RUN</span><b>CHOOSE YOUR TEAM</b></div><div class="subscreen-right"><span class="hud-chip">'+starterIds.length+'/3 SELECTED</span><button class="game-icon-button" data-action="toggle-settings" aria-label="Settings">⚙</button><button class="game-icon-button" data-action="fullscreen" aria-label="Fullscreen">⛶</button></div></div>'+
-    '<div class="subscreen-content"><div class="subscreen-intro"><div><div class="game-eyebrow">TEAM PREPARATION</div><h1>Choose your opening trio.</h1><p>Select any three Pokémon from the original Kanto 151. Your team and recruited Pokémon persist throughout the run.</p></div><div class="team-count"><b>'+starterIds.length+'<small>/3</small></b><span>PARTY SLOTS</span></div></div>'+
+    '<div class="subscreen-content"><div class="subscreen-intro"><div><div class="game-eyebrow">TEAM PREPARATION</div><h1>Choose your opening trio.</h1><p>Only Bulbasaur, Charmander, and Squirtle are available at first. Catch or recruit other Pokémon during a run to unlock them for future new runs.</p></div><div class="team-count"><b>'+starterIds.length+'<small>/3</small></b><span>PARTY SLOTS</span></div></div>'+
     (run&&run.status==="active"?'<div class="game-warning">Starting a new run replaces the current autosave. Your Pokédex profile remains.</div>':"")+
-    '<div class="dex-controls game-search-row"><input class="search" id="starter-search" type="search" placeholder="Search species, number, or type…" value="'+esc(starterQuery)+'"><span class="hud-chip">'+list.length+' SPECIES</span></div><div class="starter-grid game-starter-grid">'+grid+'</div>'+
-    '<div class="subscreen-footer"><span class="game-hint">Choose 3 Pokémon to begin your journey.</span><button class="game-button game-button-primary" data-action="begin-run" '+(starterIds.length!==3?"disabled":"")+'>START ADVENTURE <span>▶</span></button></div></div>'+
+    '<div class="dex-controls game-search-row"><input class="search" id="starter-search" type="search" placeholder="Search species, number, or type…" value="'+esc(starterQuery)+'"><span class="hud-chip">'+unlockedCount+'/151 UNLOCKED · '+list.length+' SHOWN</span></div><div class="starter-grid game-starter-grid">'+grid+'</div>'+
+    '<div class="subscreen-footer"><span class="game-hint">Locked Pokémon must be caught or recruited before they can start a future run.</span><button class="game-button game-button-primary" data-action="begin-run" '+(starterIds.length!==3?"disabled":"")+'>START ADVENTURE <span>▶</span></button></div></div>'+
   '</section>';
 }
 function renderDex(){
@@ -1016,7 +1022,9 @@ function render(){
   if(screen==="menu")drawTitleWorld();
 }
 function startNewRun(){
-  if(starterIds.length!==3){notify("Choose exactly three Pokémon.");return;}
+  if(starterIds.length!==3||new Set(starterIds).size!==3){notify("Choose exactly three different Pokémon.");return;}
+  const locked=starterIds.filter(id=>!isSpeciesUnlocked(id));
+  if(locked.length){notify("That Pokémon is locked. Catch or recruit it in a run first.");starterIds=[1,4,7];render();return;}
   if(run&&run.status==="active"&&!confirm("Start a new run? This replaces your current run save."))return;
   run=makeRun(starterIds);store.run=run;screen="run";save();render();
 }
@@ -1036,6 +1044,7 @@ function handleAction(btn){
   else if(act==="continue-run"){screen="run";settingsOpen=false;pauseOpen=false;render();resumeBattle();}
   else if(act==="dex"){dexQuery="";screen="dex";settingsOpen=false;pauseOpen=false;render();}
   else if(act==="toggle-starter"){
+    if(!isSpeciesUnlocked(id)){notify("Locked! Catch or recruit this Pokémon during a run to unlock it.");return;}
     if(starterIds.includes(id))starterIds=starterIds.filter(x=>x!==id);
     else if(starterIds.length<3)starterIds.push(id);else notify("Choose exactly three Pokémon.");
     render();
