@@ -3,8 +3,14 @@ import {
   typeEffectiveness, calculateDamage, moveEffect, isSelfMove, affectedTiles,
   createMap, canStand, occupied, reachableMap, directionTo, applyStage, stageMultiplier
 } from "./core.js";
+import { TILE_ART, TILE_ATLAS } from "./tilesets.js";
 
 const SAVE_KEY = "kanto-tactics-save-v1";
+const SETTINGS_KEY = "kanto-tactics-settings-v1";
+const DEFAULT_SETTINGS = {showGrid:true, animations:true, uiScale:100};
+let settings = loadSettings(), settingsOpen = false, pauseOpen = false;
+const TILE_IMAGES = {};
+const TILE_IMAGES_READY = Promise.all(Object.entries(TILE_ART).map(([name,src])=>new Promise(resolve=>{const im=new Image();TILE_IMAGES[name]=im;im.onload=()=>resolve();im.onerror=()=>resolve();im.src=src;})));
 const STARTER_IDS = [1,4,7,25,133,16,37,43,74,66,63,129,39,52,58,60,69,81,92,129,133,147];
 const BOSS = {
   10:{kind:"gym",name:"Brock",role:"Pewter Gym Leader",badge:"Boulder",type:"Rock",area:"brock-gym",team:[74,95,111],rule:"Stonewall · boulders and tight lanes reward careful positioning."},
@@ -24,6 +30,35 @@ const BOSS = {
 const BADGES = [["Boulder","Rock"],["Cascade","Water"],["Thunder","Electric"],["Rainbow","Grass"],["Soul","Poison"],["Marsh","Psychic"],["Volcano","Fire"],["Earth","Ground"]];
 const app=document.getElementById("app"),toastEl=document.getElementById("toast");
 let data=null,screen="menu",store=loadStore(),run=store.run,starterIds=[1,4,7],starterQuery="",dexQuery="",toastTimer=0,aiToken=0;
+
+function loadSettings(){
+  try{return {...DEFAULT_SETTINGS,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")};}catch(_){return {...DEFAULT_SETTINGS};}
+}
+function saveSettings(){
+  try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch(_){}
+  document.documentElement.style.setProperty("--hud-scale",String(Math.max(80,Math.min(120,settings.uiScale))/100));
+  document.documentElement.classList.toggle("reduced-motion",!settings.animations);
+}
+function renderSettings(){
+  return '<div class="game-modal-veil"><section class="game-modal settings-modal" role="dialog" aria-modal="true" aria-label="Settings">'+
+   '<div class="game-modal-header"><div><span class="game-eyebrow">SYSTEM OPTIONS</span><h2>SETTINGS</h2></div><button class="game-icon-button" data-action="close-settings" aria-label="Close settings">✕</button></div>'+
+   '<div class="settings-body"><div class="settings-group-title">DISPLAY</div>'+
+   '<label class="setting-row"><span><b>Tile grid</b><small>Show outlines on walkable and blocked tiles</small></span><input type="checkbox" data-setting="showGrid" '+(settings.showGrid?"checked":"")+'></label>'+
+   '<label class="setting-row"><span><b>Screen animations</b><small>Enable animated menu details and transitions</small></span><input type="checkbox" data-setting="animations" '+(settings.animations?"checked":"")+'></label>'+
+   '<label class="setting-range"><span><b>HUD scale</b><small>Adjust the size of in-game interface panels</small><strong>'+settings.uiScale+'%</strong></span><input type="range" min="80" max="120" step="5" data-setting="uiScale" value="'+settings.uiScale+'"></label>'+
+   '<div class="settings-group-title">WINDOW</div><div class="setting-row"><span><b>Fullscreen</b><small>Fill the display with the game window</small></span><button class="game-button" data-action="fullscreen">TOGGLE ⛶</button></div>'+
+   '<p class="settings-footnote">Progress saves automatically in this browser. Display settings are stored locally.</p></div>'+
+   '<div class="game-modal-footer"><button class="game-button game-button-primary" data-action="close-settings">DONE</button></div>'+
+  '</section></div>';
+}
+function renderPause(){
+ return '<div class="game-modal-veil"><section class="game-modal pause-modal" role="dialog" aria-modal="true" aria-label="Paused"><div class="game-eyebrow">KANTO TACTICS</div><h2>PAUSED</h2><div class="pause-menu"><button class="game-button game-button-primary" data-action="resume-game">RESUME <kbd>ESC</kbd></button><button class="game-button" data-action="toggle-settings">SETTINGS</button><button class="game-button" data-action="save-menu">SAVE & TITLE SCREEN</button></div><p class="settings-footnote">Your progress is autosaved.</p></section></div>';
+}
+function toggleFullscreen(){
+ if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});return;}
+ const p=document.documentElement.requestFullscreen?.();if(p&&p.catch)p.catch(()=>notify("Fullscreen was blocked by the browser."));
+}
+
 function loadStore(){
   try{const x=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");if(x&&x.version===1){x.profile=x.profile||{};x.profile.runs=x.profile.runs||0;x.profile.wins=x.profile.wins||0;x.profile.bestEncounter=x.profile.bestEncounter||0;x.profile.caught=x.profile.caught||{};x.profile.seen=x.profile.seen||{};return x;}}catch(e){console.warn("Save load failed",e);}
   return {version:1,profile:{runs:0,wins:0,bestEncounter:0,caught:{},seen:{}},run:null};
@@ -539,7 +574,8 @@ function renderRoster(){
   return html;
 }
 function topMetrics(){
-  return '<div class="run-header"><div class="run-header-inner"><div class="brand"><div class="mark">KT</div><span>KANTO TACTICS</span></div><div class="metrics"><span class="metric">#'+(curEncounter()?curEncounter().number:run.encounterCount)+'/130</span><span class="metric">'+run.badges.length+'/8 BADGES</span><span class="metric">'+run.party.length+'/'+cap()+' PARTY</span><span class="metric">'+run.money+' COINS</span><button class="btn small ghost" data-action="save-menu">Save & menu</button></div></div></div>';
+  const no=curEncounter()?curEncounter().number:run.encounterCount;
+  return '<header class="game-topbar"><div class="game-top-left"><span class="game-logo-mark">KT</span><div class="game-location"><span class="game-eyebrow">KANTO FIELD OPERATIONS</span><b>KANTO TACTICS</b></div></div><div class="game-top-center"><span class="hud-chip">ENCOUNTER <b>'+no+'</b> / 130</span><span class="hud-chip">'+run.badges.length+'/8 BADGES</span><span class="hud-chip">'+run.money+' COINS</span></div><div class="game-top-right"><button class="game-icon-button" data-action="pause-game" title="Pause (Esc)">Ⅱ</button><button class="game-icon-button" data-action="toggle-settings" title="Settings">⚙</button><button class="game-icon-button" data-action="fullscreen" title="Fullscreen">⛶</button></div></header>';
 }
 function progressStats(){
   const no=curEncounter()?curEncounter().number:run.encounterCount;
@@ -548,22 +584,50 @@ function progressStats(){
 function renderMenu(){
   const can=run&&run.status==="active";
   const caught=Object.keys(store.profile.caught).filter(k=>store.profile.caught[k]).length;
-  return '<div class="page"><div class="topline"><div class="brand"><div class="mark">KT</div><span>KANTO TACTICS</span></div><span class="kicker">TACTICAL ROGUELITE · BUILD 0.1</span></div>'+
-    '<section class="hero"><div class="kicker">A new kind of Pokémon battle</div><h1>Think in<br><span>tiles.</span> Win in<br>turns.</h1><p>Build a party from the original 151 Kanto Pokémon. Read the battlefield, combine type matchups with directional area attacks, recruit new team members, and push through 130 encounters to the League Champion.</p><div class="actions"><button class="btn primary" data-action="new-run">Start a new run →</button>'+(can?'<button class="btn" data-action="continue-run">Continue · '+run.encounterCount+'/130</button>':"")+'<button class="btn" data-action="dex">Pokédex</button></div></section>'+
-    '<div class="strip"><div class="stat"><b>151</b><span>Kanto Pokémon</span></div><div class="stat"><b>612</b><span>Move records</span></div><div class="stat"><b>24</b><span>Area templates</span></div><div class="stat"><b>130</b><span>Encounter climb</span></div><div class="stat"><b>'+store.profile.wins+'</b><span>League wins</span></div><div class="stat"><b>'+caught+'/151</b><span>Pokédex caught</span></div></div>'+
-    '<div class="features"><div class="feature"><b>01 / Tactical combat</b><p>Speed-based turn order, grid movement, directional AoE attacks, PP, type effectiveness, criticals, stat stages and status effects.</p></div><div class="feature"><b>02 / Four encounter families</b><p>Wild groups, trainers, shops/traders/three-choice captures, eight Gyms, four Elite Four battles and the Champion.</p></div><div class="feature"><b>03 / Persistent local save</b><p>Autosaves your run, team, reserve, inventory, badges and encounter state in this browser. Continue after a refresh.</p></div></div>'+
-    '<div class="footer">FAN-MADE PROJECT · NOT AN OFFICIAL POKÉMON PRODUCT<br>Animated HGSS overworld sprites load from the credited source repository. Internet required for sprites.</div></div>';
+  return '<section class="title-screen">'+
+    '<div class="title-terrain"></div><div class="title-vignette"></div>'+
+    '<div class="title-forest" aria-hidden="true">'+
+      '<span class="title-tree tree-tall"></span><span class="title-tree tree-round"></span><span class="title-tree tree-pine"></span>'+
+      '<span class="title-tree tree-round tree-right"></span><span class="title-tree tree-tall tree-right-2"></span><span class="title-bush"></span><span class="title-rock"></span>'+
+      '<span class="title-grass title-grass-a"></span><span class="title-grass title-grass-b"></span>'+
+    '</div>'+
+    '<div class="title-topline"><span class="game-logo-mark">KT</span><span>KANTO TACTICS</span><span class="title-build">KANTO REGION · FIELD TACTICS</span></div>'+
+    '<div class="title-content">'+
+      '<div class="title-copy"><div class="title-eyebrow"><span class="live-dot"></span> A POKÉMON TACTICAL ADVENTURE</div>'+
+      '<h1>KANTO<br><span>TACTICS</span></h1><p class="title-description">Build your team. Read the field. Take the League.</p>'+
+      '<div class="title-facts"><span>151 POKÉMON</span><i></i><span>130 ENCOUNTERS</span><i></i><span>ONE RUN</span></div></div>'+
+      '<nav class="title-menu" aria-label="Main menu">'+
+        '<button class="title-menu-item title-menu-primary" data-action="new-run"><span class="menu-caret">▶</span><span>NEW GAME</span><kbd>ENTER</kbd></button>'+
+        (can?'<button class="title-menu-item" data-action="continue-run"><span class="menu-caret">▶</span><span>CONTINUE</span><small>ENCOUNTER '+run.encounterCount+'/130</small></button>':'')+
+        '<button class="title-menu-item" data-action="dex"><span class="menu-caret">▶</span><span>POKÉDEX</span></button>'+
+        '<button class="title-menu-item" data-action="toggle-settings"><span class="menu-caret">▶</span><span>SETTINGS</span><kbd>⚙</kbd></button>'+
+        '<button class="title-menu-item" data-action="fullscreen"><span class="menu-caret">▶</span><span>FULLSCREEN</span><kbd>⛶</kbd></button>'+
+      '</nav>'+
+    '</div>'+
+    '<div class="title-squad" aria-hidden="true"><div class="title-squad-mon title-squad-bulba">'+showSprite(1,"down","title-mon-sprite")+'</div><div class="title-squad-mon title-squad-char">'+showSprite(4,"down","title-mon-sprite")+'</div><div class="title-squad-mon title-squad-squirtle">'+showSprite(7,"down","title-mon-sprite")+'</div></div>'+
+    '<div class="title-bottom"><span>▲ PEWTER CITY · KANTO REGION</span><span>PROFILE · '+caught+'/151 REGISTERED</span><span>V 0.2 · FAN PROJECT</span></div>'+
+  '</section>';
 }
 function renderStarter(){
   const chosen=new Set(starterIds),query=starterQuery.trim().toLowerCase();
   const list=data.pokemon.filter(p=>!query||p.name.toLowerCase().includes(query)||String(p.id).includes(query)||p.types.some(t=>t.toLowerCase().includes(query)));
-  const grid=list.map(p=>'<button class="mon-card '+(chosen.has(p.id)?"selected":"")+'" data-action="toggle-starter" data-id="'+p.id+'"><span class="num">#'+number3(p.id)+(chosen.has(p.id)?" · CHOSEN":"")+'</span>'+showSprite(p.id,"down","mon-art")+'<strong>'+esc(p.name)+'</strong>'+pills(p.types)+'</button>').join("");
-  return '<div class="page"><div class="topline"><div class="brand"><div class="mark">KT</div><span>KANTO TACTICS</span></div><button class="btn small ghost" data-action="menu">← Main menu</button></div><div class="heading"><div><div class="kicker">New run · Step 01</div><h1>Pick your opening trio.</h1><p class="muted">Choose any three of the original 151. Recruited Pokémon go to your party or reserve.</p></div><span class="tag">'+starterIds.length+'/3 CHOSEN</span></div>'+(run&&run.status==="active"?'<div class="notice">Starting a new run replaces the current autosave. Your Pokédex profile remains.</div>':"")+'<div class="dex-controls"><input class="search" id="starter-search" type="search" placeholder="Search Pokémon, number, or type…" value="'+esc(starterQuery)+'"><span class="tag">'+list.length+' RESULTS</span></div><div class="starter-grid">'+grid+'</div><div class="actions"><button class="btn primary" data-action="begin-run" '+(starterIds.length!==3?"disabled":"")+'>Begin run →</button><button class="btn" data-action="menu">Cancel</button></div><p class="note">Tip: varied types give you more tactical options early on.</p></div>';
+  const grid=list.map(p=>'<button class="mon-card '+(chosen.has(p.id)?"selected":"")+'" data-action="toggle-starter" data-id="'+p.id+'"><span class="num">#'+number3(p.id)+(chosen.has(p.id)?" · SELECTED":"")+'</span>'+showSprite(p.id,"down","mon-art")+'<strong>'+esc(p.name)+'</strong>'+pills(p.types)+'</button>').join("");
+  return '<section class="subscreen-screen">'+
+    '<div class="subscreen-topbar"><button class="game-button" data-action="menu">← BACK</button><div class="subscreen-heading"><span>NEW RUN</span><b>CHOOSE YOUR TEAM</b></div><div class="subscreen-right"><span class="hud-chip">'+starterIds.length+'/3 SELECTED</span><button class="game-icon-button" data-action="toggle-settings" aria-label="Settings">⚙</button><button class="game-icon-button" data-action="fullscreen" aria-label="Fullscreen">⛶</button></div></div>'+
+    '<div class="subscreen-content"><div class="subscreen-intro"><div><div class="game-eyebrow">TEAM PREPARATION</div><h1>Choose your opening trio.</h1><p>Select any three Pokémon from the original Kanto 151. Your team and recruited Pokémon persist throughout the run.</p></div><div class="team-count"><b>'+starterIds.length+'<small>/3</small></b><span>PARTY SLOTS</span></div></div>'+
+    (run&&run.status==="active"?'<div class="game-warning">Starting a new run replaces the current autosave. Your Pokédex profile remains.</div>':"")+
+    '<div class="dex-controls game-search-row"><input class="search" id="starter-search" type="search" placeholder="Search species, number, or type…" value="'+esc(starterQuery)+'"><span class="hud-chip">'+list.length+' SPECIES</span></div><div class="starter-grid game-starter-grid">'+grid+'</div>'+
+    '<div class="subscreen-footer"><span class="game-hint">Choose 3 Pokémon to begin your journey.</span><button class="game-button game-button-primary" data-action="begin-run" '+(starterIds.length!==3?"disabled":"")+'>START ADVENTURE <span>▶</span></button></div></div>'+
+  '</section>';
 }
 function renderDex(){
   const caught=Object.keys(store.profile.caught).filter(k=>store.profile.caught[k]).length,query=dexQuery.trim().toLowerCase();
   const list=data.pokemon.filter(p=>!query||p.name.toLowerCase().includes(query)||String(p.id).includes(query)||p.types.some(t=>t.toLowerCase().includes(query)));
-  return '<div class="page"><div class="topline"><div class="brand"><div class="mark">KT</div><span>KANTO TACTICS</span></div><button class="btn small ghost" data-action="menu">← Main menu</button></div><div class="heading"><div><div class="kicker">Field guide</div><h1>Pokédex</h1><p class="muted">'+caught+' / 151 Pokémon caught in this browser profile.</p></div></div><div class="dex-controls"><input class="search" id="dex-search" type="search" placeholder="Search Pokémon, number, or type…" value="'+esc(dexQuery)+'"><span class="tag">'+list.length+' RESULTS</span></div><div class="dex-grid">'+list.map(p=>'<div class="dex-card '+(store.profile.caught[p.id]?"":"unknown")+'">'+showSprite(p.id,"down","mon-art")+'<small>#'+number3(p.id)+(store.profile.caught[p.id]?" · CAUGHT":store.profile.seen[p.id]?" · SEEN":" · UNKNOWN")+'</small><strong>'+esc(p.name)+'</strong>'+pills(p.types)+'</div>').join("")+'</div><div class="footer">Pokédex registration is stored in your local browser profile.</div></div>';
+  return '<section class="subscreen-screen dex-screen">'+
+    '<div class="subscreen-topbar"><button class="game-button" data-action="menu">← BACK</button><div class="subscreen-heading"><span>FIELD GUIDE</span><b>POKÉDEX</b></div><div class="subscreen-right"><span class="hud-chip">'+caught+'/151 REGISTERED</span><button class="game-icon-button" data-action="toggle-settings" aria-label="Settings">⚙</button><button class="game-icon-button" data-action="fullscreen" aria-label="Fullscreen">⛶</button></div></div>'+
+    '<div class="dex-subscreen-content"><div class="dex-controls game-search-row"><input class="search" id="dex-search" type="search" placeholder="Search Pokémon, number, or type…" value="'+esc(dexQuery)+'"><span class="hud-chip">'+list.length+' ENTRIES</span></div>'+
+    '<div class="dex-grid game-dex-grid">'+list.map(p=>'<div class="dex-card '+(store.profile.caught[p.id]?"caught":"unknown")+'">'+showSprite(p.id,"down","mon-art")+'<small>#'+number3(p.id)+(store.profile.caught[p.id]?" · CAUGHT":store.profile.seen[p.id]?" · SEEN":" · UNKNOWN")+'</small><strong>'+esc(p.name)+'</strong>'+pills(p.types)+'</div>').join("")+'</div></div>'+
+    '<div class="dex-footer"><span>LOCAL TRAINER PROFILE</span><span>CAPTURED <b>'+caught+'</b> / 151</span></div></section>';
 }
 function encounterHeading(enc,b){
   const boss=b&&b.boss,areaDef=currentArea();
@@ -649,11 +713,23 @@ function renderOneTeamItem(m){
 }
 function renderBattle(){
   const enc=curEncounter(),b=battle(),a=activeMon(),boss=b.boss,areaDef=currentArea();
-  const main='<section class="panel"><div class="panel-head"><div><h2>'+esc(areaDef.name)+' · Encounter '+enc.number+'</h2><p class="note" style="margin:4px 0 0">'+esc(boss?boss.role:b.type==="wild"?"Wild Pokémon": "Trainer battle")+'</p></div><span class="tag">'+esc(encounterLabel(enc.number))+'</span></div>'+turnBar(b)+'<div class="battle-map-wrap"><div class="board" style="position:relative;aspect-ratio:'+COLS+'/'+ROWS+'"><canvas id="map-canvas" width="'+(COLS*TILE)+'" height="'+(ROWS*TILE)+'" style="display:block;width:100%;height:100%;image-rendering:pixelated"></canvas>'+renderTokens(b)+'</div></div><div class="caption"><span>'+esc(areaDef.description)+'</span><span>12 × 9 GRID</span></div><div class="logs" id="battle-logs">'+b.log.slice(-8).map(esc).join("\n")+'</div></section>';
-  const activeBody=a?'<div class="offer-row">'+showSprite(a.speciesId,"down","mon-art")+'<div><strong>'+esc(a.name)+' · Lv.'+a.level+'</strong><div class="note">'+a.types.join(" / ")+'</div><div class="note">'+a.hp+' / '+a.maxHp+' HP</div>'+hpbar(a)+'</div></div>'+pills(a.types):'<p>No active Pokémon.</p>';
-  const enemyBody='<div class="team-list">'+b.mons.filter(m=>m.team===1).map(renderOneTeamItem).join("")+'</div>';
-  const right='<aside class="stack">'+withPanel("Active Pokémon",activeBody)+withPanel("Actions",renderMoveList(b,a))+withPanel("Opposing team",enemyBody)+withPanel("Gym badges",fmtBadgeRow())+'</aside>';
-  return progressStats()+encounterHeading(enc,b)+'<div class="two-col">'+main+right+'</div>';
+  const activeBody=a?'<div class="active-pokemon-card">'+showSprite(a.speciesId,a.face||"down","active-pokemon-sprite")+'<div class="active-pokemon-meta"><div class="active-pokemon-name">'+esc(a.name)+' <small>Lv.'+a.level+'</small></div>'+pills(a.types)+'<div class="active-pokemon-hp"><span>'+a.hp+' / '+a.maxHp+' HP</span>'+hpbar(a)+'</div></div></div>':'<p class="game-hint">Waiting for next turn…</p>';
+  const enemyBody=b.mons.filter(m=>m.team===1).map(m=>'<div class="enemy-mini '+(m.hp<=0?"fainted":"")+'">'+showSprite(m.speciesId,m.face||"down","enemy-mini-sprite")+'<div class="enemy-mini-info"><b>'+esc(m.name)+'</b><span>Lv.'+m.level+' · '+m.hp+'/'+m.maxHp+' HP</span>'+hpbar(m)+'</div></div>').join("");
+  const hudBadges=BADGES.map((bd,i)=>'<span class="game-badge '+(run.badges.includes(bd[0])?"earned":"")+'">'+(i+1)+'</span>').join("");
+  return '<section class="battle-game-screen">'+
+    '<header class="game-topbar"><div class="game-top-left"><span class="game-logo-mark">KT</span><div class="game-location"><span class="game-eyebrow">KANTO FIELD OPERATIONS</span><b>'+esc(areaDef.name)+'</b></div></div>'+
+    '<div class="game-top-center"><span class="hud-chip">ENCOUNTER <b>'+enc.number+'</b> / 130</span><span class="hud-chip">'+run.badges.length+'/8 BADGES</span><span class="hud-chip">'+run.money+' COINS</span></div>'+
+    '<div class="game-top-right"><button class="game-icon-button" data-action="pause-game" title="Pause (Esc)">Ⅱ</button><button class="game-icon-button" data-action="toggle-settings" title="Settings">⚙</button><button class="game-icon-button" data-action="fullscreen" title="Fullscreen">⛶</button></div></header>'+
+    '<div class="battle-board-shell"><div class="board-frame"><div class="board-scene-title"><span>'+esc(boss?boss.role:b.type==="wild"?"WILD POKÉMON":"TRAINER BATTLE")+'</span><span>'+encounterLabel(enc.number)+'</span></div><div class="board" style="position:relative;aspect-ratio:'+COLS+'/'+ROWS+'"><canvas id="map-canvas" width="'+(COLS*TILE)+'" height="'+(ROWS*TILE)+'"></canvas>'+renderTokens(b)+'</div><div class="board-scene-foot"><span>◈ '+esc(areaDef.name.toUpperCase())+'</span><span>CLICK BLUE TILE TO MOVE · CLICK A TILE TO AIM</span></div></div></div>'+
+    '<aside class="battle-side-hud">'+
+      '<section class="game-window turn-window"><div class="game-window-title"><span>TURN ORDER</span><small>SPD</small></div>'+turnBar(b)+'</section>'+
+      '<section class="game-window active-window"><div class="game-window-title"><span>ACTIVE POKÉMON</span><small>YOUR TURN</small></div>'+activeBody+'</section>'+
+      '<section class="game-window action-window"><div class="game-window-title"><span>COMMAND</span><small>'+(b.phase==="move"?"MOVE / ACT":b.phase==="aim"?"AIM / CONFIRM":b.phase==="ai"?"OPPONENT TURN":"BATTLE")+'</small></div>'+renderMoveList(b,a)+'</section>'+
+      '<section class="game-window enemy-window"><div class="game-window-title"><span>OPPONENTS</span><small>'+b.mons.filter(m=>m.team===1&&m.hp>0).length+' ACTIVE</small></div><div class="enemy-mini-list">'+enemyBody+'</div></section>'+
+      '<section class="game-window badge-window"><div class="game-window-title"><span>GYM BADGES</span><small>'+run.badges.length+'/8</small></div><div class="game-badge-row">'+hudBadges+'</div></section>'+
+    '</aside>'+
+    '<div class="battle-log-window"><div class="game-window-title"><span>BATTLE LOG</span><small>LIVE FEED</small></div><div class="game-battle-log" id="battle-logs">'+b.log.slice(-4).map(esc).join("\n")+'</div></div>'+
+  '</section>';
 }
 function renderSpecial(){
   const enc=curEncounter(),event=enc.event,areaDef=currentArea();let body="";
@@ -697,19 +773,15 @@ function renderVictory(){
 }
 function renderRun(){
   if(!run)return renderMenu();
-  let content="";
-  if(run.status==="dead")content=renderDefeat();
-  else if(run.status==="won")content=renderVictory();
-  else{
-    const enc=curEncounter();
-    if(!enc)content=progressStats()+'<div class="panel" style="margin-top:20px"><div class="panel-body"><div class="kicker">Run started</div><h1>Ready, Trainer?</h1><p class="muted">Your opening team is assembled. Enter the first encounter when ready.</p><button class="btn primary" data-action="next-encounter">Enter encounter 1 →</button></div></div><div style="margin-top:14px">'+renderRoster()+'</div>';
-    else if(enc.stage==="battle")content=renderBattle();
-    else if(enc.stage==="event")content=renderSpecial();
-    else if(enc.stage==="reward")content=progressStats()+renderReward();
-    else if(enc.stage==="complete")content=renderComplete();
-    else content=renderDefeat();
-  }
-  return '<div>'+topMetrics()+'<div class="page">'+content+'</div></div>';
+  if(run.status==="dead")return '<section class="field-overlay-screen">'+topMetrics()+'<div class="field-dialog"><div class="game-eyebrow">RUN ENDED · ENCOUNTER '+run.encounterCount+'/130</div><h1>Your adventure ends here.</h1><p>The active team was defeated. Your Pokédex profile and lifetime statistics remain saved.</p><div class="field-dialog-actions"><button class="game-button game-button-primary" data-action="new-run">START NEW RUN</button><button class="game-button" data-action="menu">MAIN MENU</button><button class="game-button" data-action="toggle-settings">SETTINGS</button></div></div></section>';
+  if(run.status==="won")return '<section class="field-overlay-screen">'+topMetrics()+'<div class="field-dialog field-dialog-champion"><div class="game-eyebrow">KANTO LEAGUE · CHAMPION</div><h1>YOU ARE THE<br><span>CHAMPION.</span></h1><p>You cleared all 130 encounters and earned all eight Gym badges.</p><div class="field-dialog-actions"><button class="game-button game-button-primary" data-action="finish-run">RETURN TO TITLE</button><button class="game-button" data-action="dex">POKÉDEX</button></div></div></section>';
+  const enc=curEncounter();
+  if(enc&&enc.stage==="battle")return renderBattle();
+  if(!enc)return '<section class="field-overlay-screen">'+topMetrics()+'<div class="field-dialog"><div class="game-eyebrow">RUN STARTED</div><h1>Ready, Trainer?</h1><p>Your opening team is assembled. Enter the first encounter when ready.</p>'+renderRoster()+'<div class="field-dialog-actions"><button class="game-button game-button-primary" data-action="next-encounter">ENTER ENCOUNTER 1 ▶</button></div></div></section>';
+  if(enc.stage==="event")return '<section class="field-overlay-screen">'+topMetrics()+'<div class="field-dialog field-dialog-wide"><div class="game-eyebrow">SPECIAL ENCOUNTER · '+enc.number+'/130</div>'+renderSpecial()+'</div></section>';
+  if(enc.stage==="reward")return '<section class="field-overlay-screen">'+topMetrics()+'<div class="field-dialog field-dialog-wide">'+renderReward()+'</div></section>';
+  if(enc.stage==="complete")return '<section class="field-overlay-screen">'+topMetrics()+'<div class="field-dialog field-dialog-wide">'+renderComplete()+'</div></section>';
+  return '<section class="field-overlay-screen">'+topMetrics()+'<div class="field-dialog">'+renderDefeat()+'</div></section>';
 }
 function render(){
   if(!data)return;
@@ -717,6 +789,9 @@ function render(){
   else if(screen==="starter")app.innerHTML=renderStarter();
   else if(screen==="dex")app.innerHTML=renderDex();
   else app.innerHTML=renderRun();
+  saveSettings();
+  if(settingsOpen)app.insertAdjacentHTML("beforeend",renderSettings());
+  else if(pauseOpen)app.insertAdjacentHTML("beforeend",renderPause());
   drawBattleMap();
 }
 function startNewRun(){
@@ -728,12 +803,17 @@ function currentSwapUid(){
   const sel=document.querySelector('[data-role="swap-select"]:focus');return sel?sel.value:"";
 }
 function handleAction(btn){
-  const act=btn.dataset.action,id=Number(btn.dataset.id),value=btn.dataset.value;
-  if(act==="new-run"){starterIds=[1,4,7];starterQuery="";screen="starter";render();}
-  else if(act==="menu"){save();screen="menu";render();}
-  else if(act==="save-menu"){save();screen="menu";render();notify("Run saved in this browser.");}
-  else if(act==="continue-run"){screen="run";render();resumeBattle();}
-  else if(act==="dex"){dexQuery="";screen="dex";render();}
+  const act=btn.dataset.action,id=Number(btn.dataset.id);
+  if(act==="toggle-settings"){pauseOpen=false;settingsOpen=true;render();}
+  else if(act==="close-settings"){settingsOpen=false;render();}
+  else if(act==="pause-game"){settingsOpen=false;pauseOpen=!pauseOpen;render();}
+  else if(act==="resume-game"){pauseOpen=false;render();}
+  else if(act==="fullscreen"){toggleFullscreen();}
+  else if(act==="new-run"){starterIds=[1,4,7];starterQuery="";settingsOpen=false;pauseOpen=false;screen="starter";render();}
+  else if(act==="menu"){save();settingsOpen=false;pauseOpen=false;screen="menu";render();}
+  else if(act==="save-menu"){save();settingsOpen=false;pauseOpen=false;screen="menu";render();notify("Run saved in this browser.");}
+  else if(act==="continue-run"){screen="run";settingsOpen=false;pauseOpen=false;render();resumeBattle();}
+  else if(act==="dex"){dexQuery="";screen="dex";settingsOpen=false;pauseOpen=false;render();}
   else if(act==="toggle-starter"){
     if(starterIds.includes(id))starterIds=starterIds.filter(x=>x!==id);
     else if(starterIds.length<3)starterIds.push(id);else notify("Choose exactly three Pokémon.");
@@ -792,13 +872,26 @@ app.addEventListener("mousemove",e=>{
   if(dir!==b.direction){b.direction=dir;a.face=dir;drawBattleMap();syncTokenPositions();}
 });
 window.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    if(settingsOpen){settingsOpen=false;render();return;}
+    if(pauseOpen){pauseOpen=false;render();return;}
+    if(screen==="run"){pauseOpen=true;render();return;}
+    if(screen==="starter"||screen==="dex"){screen="menu";render();return;}
+  }
   const b=battle(),a=activeMon();if(!b||!a||a.team!==0||b.phase!=="aim"||!b.selectedMoveId)return;
   const key=e.key.toLowerCase(),keys={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right"};
-  if(keys[key]){e.preventDefault();b.direction=keys[key];a.face=b.direction;drawBattleMap();syncTokenPositions();}
+  if(keys[key]){e.preventDefault();b.direction=keys[key];a.face=keys[key];drawBattleMap();syncTokenPositions();}
   if(key==="escape")cancelAim();
 });
 async function boot(){
   try{
+    await TILE_IMAGES_READY;
+    const atlas=TILE_IMAGES.atlas;
+    document.documentElement.style.setProperty("--tile-grass",'url("'+TILE_ART.grass+'")');
+    document.documentElement.style.setProperty("--tile-atlas",'url("'+TILE_ART.atlas+'")');
+    document.documentElement.style.setProperty("--tile-atlas-size",(atlas.naturalWidth||512)+'px '+(atlas.naturalHeight||160)+'px');
+    document.documentElement.style.setProperty("--tile-tall-back",'url("'+TILE_ART.tgb+'")');
+    document.documentElement.style.setProperty("--tile-tall-front",'url("'+TILE_ART.tgf+'")');
     const [pRes,mRes,aRes]=await Promise.all([fetch("./data/pokemon.json"),fetch("./data/moves.json"),fetch("./data/areas.json")]);
     if(!pRes.ok||!mRes.ok||!aRes.ok)throw Error("Could not load data JSON.");
     const pJson=await pRes.json(),mJson=await mRes.json(),aJson=await aRes.json();
