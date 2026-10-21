@@ -734,36 +734,36 @@ function renderBattle(){
 function renderSpecial(){
   const enc=curEncounter(),event=enc.event,areaDef=currentArea();let body="";
   if(event.type==="capture"){
-    body='<div class="kicker">Special capture event</div><h2>Choose one Pokémon.</h2><p class="muted">A ranger offers three Pokémon. Recruit one immediately; it goes to your party if a slot is free, otherwise to reserve.</p><div class="event-grid">'+event.offers.map(id=>{
+    body='<div class="game-eyebrow">FIELD ENCOUNTER · CHOOSE ONE</div><h1>A Pokémon wants to join you.</h1><p>Choose one of three Pokémon to recruit. Recruits join your party when a slot is free; otherwise they wait in reserve.</p><div class="event-grid game-event-grid">'+event.offers.map(id=>{
       const p=species(id);store.profile.seen[id]=true;
-      return '<article class="event-card">'+showSprite(id,"down","reward-art")+'<h3>'+esc(p.name)+'</h3>'+pills(p.types)+'<p>Base stats: '+p.base.hp+' HP · '+p.base.attack+' ATK · '+p.base.defense+' DEF.</p><button class="btn primary" data-action="recruit-offer" data-id="'+id+'">Recruit '+esc(p.name)+'</button></article>';
-    }).join("")+'</div><div class="actions"><button class="btn" data-action="leave-event">Leave without recruiting</button></div>';
+      return '<article class="event-card game-event-card">'+showSprite(id,"down","reward-art")+'<span class="game-event-type">'+p.types.join(" / ")+'</span><h3>'+esc(p.name)+'</h3><p>HP '+p.base.hp+' · ATK '+p.base.attack+' · DEF '+p.base.defense+'</p><button class="game-button game-button-primary" data-action="recruit-offer" data-id="'+id+'">RECRUIT <span>▶</span></button></article>';
+    }).join("")+'</div><div class="field-dialog-actions"><button class="game-button" data-action="leave-event">LEAVE WITHOUT RECRUITING</button></div>';
   }else if(event.type==="trader"){
     if(event.selectedSpecies){
       const p=species(event.selectedSpecies);
-      body='<div class="kicker">Pokémon trader</div><h2>Trade for '+esc(p.name)+'.</h2><div class="offer-row">'+showSprite(p.id,"down","reward-art")+'<div>'+pills(p.types)+'<p class="note">Choose a party Pokémon to send to reserve in exchange.</p></div></div><label class="note" for="trade-target">Trade away</label><select class="search" id="trade-target" style="display:block;margin:8px 0 14px;width:min(400px,100%)">'+run.party.map(m=>'<option value="'+m.uid+'" '+(event.tradeTargetUid===m.uid?"selected":"")+'>'+esc(m.name)+' · Lv.'+m.level+'</option>').join("")+'</select><div class="actions"><button class="btn primary" data-action="confirm-trade">Confirm trade</button><button class="btn" data-action="cancel-trade">Back</button></div>';
+      body='<div class="game-eyebrow">FIELD TRADER</div><h1>Trade for '+esc(p.name)+'.</h1><div class="trade-preview">'+showSprite(p.id,"down","reward-art")+'<p>Choose a party Pokémon to send to reserve in exchange.</p></div><label class="settings-group-title" for="trade-target">TRADE AWAY</label><select class="search" id="trade-target">'+run.party.map(m=>'<option value="'+m.uid+'" '+(event.tradeTargetUid===m.uid?"selected":"")+'>'+esc(m.name)+' · Lv.'+m.level+'</option>').join("")+'</select><div class="field-dialog-actions"><button class="game-button game-button-primary" data-action="confirm-trade">CONFIRM TRADE</button><button class="game-button" data-action="cancel-trade">BACK</button></div>';
     }else{
-      body='<div class="kicker">Pokémon trader</div><h2>Pick a trade offer.</h2><p class="muted">Choose one of two offered species, then select a current party Pokémon to trade away. Your outgoing Pokémon moves to reserve.</p><div class="event-grid">'+event.offers.map(id=>{
-        const p=species(id);store.profile.seen[id]=true;return '<article class="event-card">'+showSprite(id,"down","reward-art")+'<h3>'+esc(p.name)+'</h3>'+pills(p.types)+'<p>Level '+Math.max(4,avgLevel())+' · permanent recruit.</p><button class="btn primary" data-action="choose-trade" data-id="'+id+'">Offer trade</button></article>';
-      }).join("")+'</div><div class="actions"><button class="btn" data-action="leave-event">Leave trader</button></div>';
+      body='<div class="game-eyebrow">FIELD TRADER</div><h1>Exchange one teammate.</h1><p>Choose an offer. Your outgoing Pokémon moves to reserve, so you never lose a team member permanently.</p><div class="event-grid game-event-grid">'+event.offers.map(id=>{const p=species(id);store.profile.seen[id]=true;return '<article class="event-card game-event-card">'+showSprite(id,"down","reward-art")+'<span class="game-event-type">'+p.types.join(" / ")+'</span><h3>'+esc(p.name)+'</h3><p>Level '+Math.max(4,avgLevel())+' · permanent recruit</p><button class="game-button game-button-primary" data-action="choose-trade" data-id="'+id+'">CHOOSE TRADE</button></article>';}).join("")+'</div><div class="field-dialog-actions"><button class="game-button" data-action="leave-event">LEAVE TRADER</button></div>';
     }
   }else{
-    body='<div class="kicker">Poké Mart</div><h2>Spend coins. Prepare.</h2><p class="muted">Buy items or a passive run relic. Supplies persist until this run ends.</p><div class="event-grid">'+event.stock.map(it=>'<article class="event-card"><span class="tag">'+(it.id==="relic"?"RUN RELIC":"SUPPLY")+'</span><h3>'+esc(it.name)+' · '+it.price+' coins</h3><p>'+esc(it.desc)+'</p><button class="btn primary" data-action="buy" data-id="'+it.id+'" '+(run.money<it.price?"disabled":"")+'>Buy · '+it.price+'</button></article>').join("")+'</div><p class="note">Inventory: '+run.items.potion+' Potions · '+run.items.revive+' Revives · '+run.relics.length+' relics.</p><div class="actions"><button class="btn" data-action="leave-event">Leave shop →</button></div>';
+    body='<div class="game-eyebrow">POKÉ MART · '+run.money+' COINS</div><h1>Prepare for the next fight.</h1><p>Buy field supplies or a tactical charm. Coins and inventory persist for this run.</p><div class="event-grid game-event-grid shop-grid">'+event.stock.map(it=>'<article class="event-card game-event-card"><span class="game-event-type">'+(it.id==="relic"?"RUN RELIC":"SUPPLY")+'</span><h3>'+esc(it.name)+'</h3><strong class="shop-price">'+it.price+' <small>COINS</small></strong><p>'+esc(it.desc)+'</p><button class="game-button game-button-primary" data-action="buy" data-id="'+it.id+'" '+(run.money<it.price?"disabled":"")+'>'+(run.money<it.price?"NOT ENOUGH COINS":"BUY ITEM")+'</button></article>').join("")+'</div><p class="game-hint shop-inventory">INVENTORY · '+run.items.potion+' POTIONS · '+run.items.revive+' REVIVES · '+run.relics.length+' RELICS</p><div class="field-dialog-actions"><button class="game-button" data-action="leave-event">CONTINUE JOURNEY ▶</button></div>';
   }
-  return progressStats()+'<div class="heading"><div><div class="kicker">Special encounter · #'+enc.number+'</div><h1>'+esc(areaDef.name)+'</h1><p class="muted">A non-combat opportunity on your route.</p></div><span class="tag">SPECIAL EVENT</span></div><section class="panel"><div class="panel-body">'+body+'</div></section><div style="margin-top:14px">'+renderRoster()+'</div>';
+  return '<div class="game-eyebrow">ROUTE '+enc.number+' · '+esc(areaDef.name.toUpperCase())+'</div>'+body+'<details class="party-details"><summary>PARTY & RESERVE · '+run.party.length+'/'+cap()+' ACTIVE SLOTS</summary>'+renderRoster()+'</details>';
 }
 function renderReward(){
   const enc=curEncounter(),b=battle(),boss=b&&b.boss,r=enc.reward||{},captured=r.captured?species(r.captured):null;
-  const title=boss&&boss.kind==="gym"?"Badge earned.":boss&&boss.kind==="elite"?"Elite Four defeated.":boss&&boss.kind==="champion"?"Champion defeated.":r.captured?"Pokémon recruited.":"Encounter cleared.";
-  const desc=boss&&boss.kind==="gym"?"You earned the "+boss.badge+" Badge.":boss&&boss.kind==="elite"?"One step closer to the Champion.":boss&&boss.kind==="champion"?"The run is complete.":r.captured?"Your capture ended the wild battle and joined your collection.":"Your team survived. Check your HP and PP before the next fight.";
-  const result='<div class="kicker">Results · '+enc.number+'/130</div><h1 style="font-size:clamp(32px,5vw,54px);letter-spacing:-.06em;margin:8px 0">'+title+'</h1><p class="muted">'+esc(desc)+'</p><div class="kv-grid"><div class="kv"><span>Coins earned</span><b>+'+(r.coins||0)+'</b></div><div class="kv"><span>Total coins</span><b>'+run.money+'</b></div><div class="kv"><span>Party capacity</span><b>'+cap()+'</b></div><div class="kv"><span>Badges</span><b>'+run.badges.length+'/8</b></div></div>'+
-   (captured?'<div class="offer-row" style="margin-top:20px">'+showSprite(captured.id,"down","reward-art")+'<div><strong>'+esc(captured.name)+' joined the run.</strong><p class="note">Added to party or reserve depending on available party slots.</p></div></div>':"")+
-   '<div class="actions"><button class="btn primary" data-action="close-reward">Continue →</button><button class="btn" data-action="dex">Pokédex</button></div>';
-  return '<section class="panel"><div class="panel-body">'+result+'<div class="logs" style="margin-top:16px">'+(b?b.log.slice(-8).map(esc).join("\n"):"")+'</div></div></section><div style="margin-top:14px">'+renderRoster()+'</div>';
+  const title=boss&&boss.kind==="gym"?"BADGE EARNED":boss&&boss.kind==="elite"?"ELITE FOUR DEFEATED":boss&&boss.kind==="champion"?"CHAMPION DEFEATED":captured?"POKÉMON RECRUITED":"ENCOUNTER CLEARED";
+  const desc=boss&&boss.kind==="gym"?"You earned the "+boss.badge+" Badge.":boss&&boss.kind==="elite"?"One step closer to the Champion.":boss&&boss.kind==="champion"?"The run is complete.":captured?"Your new teammate joined the run.":"Your squad survived. Check HP and PP before the next fight.";
+  return '<div class="result-emblem">'+(boss&&boss.kind==="gym"?"✦":captured?"✚":"✓")+'</div><div class="game-eyebrow">RESULTS · ENCOUNTER '+enc.number+'/130</div><h1>'+title+'</h1><p>'+esc(desc)+'</p>'+
+    '<div class="result-stats"><div><span>COINS EARNED</span><b>+'+(r.coins||0)+'</b></div><div><span>TOTAL COINS</span><b>'+run.money+'</b></div><div><span>PARTY CAPACITY</span><b>'+cap()+'</b></div><div><span>GYM BADGES</span><b>'+run.badges.length+'/8</b></div></div>'+
+    (captured?'<div class="captured-reward">'+showSprite(captured.id,"down","reward-art")+'<div><b>'+esc(captured.name)+' joined your roster.</b><small>Added to party or reserve depending on your open slots.</small></div></div>':"")+
+    '<div class="field-dialog-actions"><button class="game-button game-button-primary" data-action="close-reward">CONTINUE JOURNEY ▶</button><button class="game-button" data-action="dex">POKÉDEX</button></div>'+
+    '<details class="party-details"><summary>PARTY & RESERVE · MANAGE TEAM</summary>'+renderRoster()+'</details>'+
+    '<div class="result-log"><span class="game-eyebrow">BATTLE RECAP</span>'+((b?b.log.slice(-5):[]).map(esc).join("<br>"))+'</div>';
 }
 function renderComplete(){
   const enc=curEncounter(),next=Math.min(130,run.encounterCount+1);
-  return progressStats()+'<div class="heading"><div><div class="kicker">Encounter resolved</div><h1>Catch your breath.</h1><p class="muted">Encounter '+(enc?enc.number:run.encounterCount)+' is complete. Your run is saved automatically.</p></div><span class="tag">'+run.money+' COINS</span></div><div class="actions"><button class="btn primary" data-action="next-encounter">Travel to encounter '+next+' →</button><button class="btn" data-action="dex">Pokédex</button></div><div style="margin-top:14px">'+renderRoster()+'</div>';
+  return '<div class="game-eyebrow">ROUTE CLEARED · '+(enc?enc.number:run.encounterCount)+'/130</div><h1>Catch your breath.</h1><p>Your run is saved. Recover your formation, inspect your party, then choose when to travel onward.</p><div class="result-stats"><div><span>NEXT ENCOUNTER</span><b>'+next+'/130</b></div><div><span>COINS</span><b>'+run.money+'</b></div><div><span>BADGES</span><b>'+run.badges.length+'/8</b></div><div><span>ACTIVE TEAM</span><b>'+run.party.length+'/'+cap()+'</b></div></div><div class="field-dialog-actions"><button class="game-button game-button-primary" data-action="next-encounter">TRAVEL TO ENCOUNTER '+next+' ▶</button><button class="game-button" data-action="dex">POKÉDEX</button><button class="game-button" data-action="toggle-settings">SETTINGS</button></div><details class="party-details" open><summary>PARTY & RESERVE · MANAGE TEAM</summary>'+renderRoster()+'</details>';
 }
 function renderDefeat(){
   return '<section class="panel"><div class="panel-body"><div class="kicker">Run ended · Encounter '+run.encounterCount+'/130</div><h1 style="font-size:clamp(38px,7vw,72px);letter-spacing:-.07em;margin:12px 0">Your run ends here.</h1><p class="muted">Your active team was defeated. Your Pokédex, run statistics, and best encounter are saved; this run cannot continue.</p><div class="kv-grid"><div class="kv"><span>Encounters</span><b>'+run.encounterCount+'</b></div><div class="kv"><span>Badges</span><b>'+run.badges.length+'</b></div><div class="kv"><span>Captures</span><b>'+run.summary.captures+'</b></div><div class="kv"><span>Coins earned</span><b>'+run.summary.coinsEarned+'</b></div></div><div class="actions"><button class="btn primary" data-action="new-run">Start another run</button><button class="btn" data-action="menu">Main menu</button></div></div></section>';
@@ -856,11 +856,24 @@ app.addEventListener("click",e=>{
   }
 });
 app.addEventListener("change",e=>{
+  if(e.target.dataset.setting){
+    const key=e.target.dataset.setting;
+    settings[key]=e.target.type==="checkbox"?e.target.checked:Number(e.target.value);
+    saveSettings();render();return;
+  }
   if(e.target.id==="dex-search"){dexQuery=e.target.value;const pos=e.target.selectionStart;render();const q=document.getElementById("dex-search");if(q){q.focus();q.setSelectionRange(pos,pos);}}
   if(e.target.id==="starter-search"){starterQuery=e.target.value;const pos=e.target.selectionStart;render();const q=document.getElementById("starter-search");if(q){q.focus();q.setSelectionRange(pos,pos);}}
   if(e.target.id==="trade-target"){const ev=curEncounter()?.event;if(ev){ev.tradeTargetUid=e.target.value;save();}}
 });
 app.addEventListener("input",e=>{
+  if(e.target.dataset.setting){
+    const key=e.target.dataset.setting;
+    settings[key]=e.target.type==="checkbox"?e.target.checked:Number(e.target.value);
+    saveSettings();
+    const label=e.target.closest(".setting-range")?.querySelector("strong");if(label)label.textContent=settings[key]+"%";
+    if(key==="uiScale")document.documentElement.style.setProperty("--hud-scale",String(settings.uiScale/100));
+    return;
+  }
   if(e.target.id==="dex-search"){dexQuery=e.target.value;const pos=e.target.selectionStart;const top=window.scrollY;render();const q=document.getElementById("dex-search");if(q){q.focus();q.setSelectionRange(pos,pos);}window.scrollTo(0,top);}
   if(e.target.id==="starter-search"){starterQuery=e.target.value;const pos=e.target.selectionStart;const top=window.scrollY;render();const q=document.getElementById("starter-search");if(q){q.focus();q.setSelectionRange(pos,pos);}window.scrollTo(0,top);}
 });
@@ -875,13 +888,15 @@ window.addEventListener("keydown",e=>{
   if(e.key==="Escape"){
     if(settingsOpen){settingsOpen=false;render();return;}
     if(pauseOpen){pauseOpen=false;render();return;}
+    const b=battle();
+    if(screen==="run"&&b&&b.phase==="aim"){cancelAim();return;}
     if(screen==="run"){pauseOpen=true;render();return;}
     if(screen==="starter"||screen==="dex"){screen="menu";render();return;}
   }
+  if(screen==="menu"&&e.key==="Enter"&&!settingsOpen){starterIds=[1,4,7];screen="starter";render();return;}
   const b=battle(),a=activeMon();if(!b||!a||a.team!==0||b.phase!=="aim"||!b.selectedMoveId)return;
   const key=e.key.toLowerCase(),keys={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right"};
   if(keys[key]){e.preventDefault();b.direction=keys[key];a.face=keys[key];drawBattleMap();syncTokenPositions();}
-  if(key==="escape")cancelAim();
 });
 async function boot(){
   try{
@@ -890,6 +905,7 @@ async function boot(){
     document.documentElement.style.setProperty("--tile-grass",'url("'+TILE_ART.grass+'")');
     document.documentElement.style.setProperty("--tile-atlas",'url("'+TILE_ART.atlas+'")');
     document.documentElement.style.setProperty("--tile-atlas-size",(atlas.naturalWidth||512)+'px '+(atlas.naturalHeight||160)+'px');
+    document.documentElement.style.setProperty("--tile-atlas-size-3x",((atlas.naturalWidth||512)*3)+'px '+((atlas.naturalHeight||160)*3)+'px');
     document.documentElement.style.setProperty("--tile-tall-back",'url("'+TILE_ART.tgb+'")');
     document.documentElement.style.setProperty("--tile-tall-front",'url("'+TILE_ART.tgf+'")');
     const [pRes,mRes,aRes]=await Promise.all([fetch("./data/pokemon.json"),fetch("./data/moves.json"),fetch("./data/areas.json")]);
