@@ -603,7 +603,6 @@ function renderMenu(){
       '<nav class="title-menu" aria-label="Main menu">'+
         '<button class="title-menu-item title-menu-primary" data-action="new-run"><span class="menu-caret">▶</span><span>NEW GAME</span><kbd>ENTER</kbd></button>'+
         (can?'<button class="title-menu-item" data-action="continue-run"><span class="menu-caret">▶</span><span>CONTINUE</span><small>ENCOUNTER '+run.encounterCount+'/130</small></button>':'')+
-        '<a class="title-menu-item" href="./survivors.html"><span class="menu-caret">▶</span><span>SURVIVOR MODE</span><small>PROTOTYPE</small></a>'+
         '<button class="title-menu-item" data-action="dex"><span class="menu-caret">▶</span><span>POKÉDEX</span></button>'+
         '<button class="title-menu-item" data-action="toggle-settings"><span class="menu-caret">▶</span><span>SETTINGS</span><kbd>⚙</kbd></button>'+
         '<button class="title-menu-item" data-action="fullscreen"><span class="menu-caret">▶</span><span>FULLSCREEN</span><kbd>⛶</kbd></button>'+
