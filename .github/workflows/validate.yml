@@ -23,7 +23,7 @@ jobs:
           node --input-type=module --check < src/iso.js
       - name: Validate game data JSON
         run: |
-          node -e "for (const f of ['data/pokemon.json','data/moves.json','data/areas.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
+          node -e "for (const f of ['data/pokemon.json','data/moves.json','data/areas.json','data/abilities.json','data/items.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
       - name: Verify restored tile asset exports
         run: |
           grep -q 'export const TILE_ART' src/tilesets.js
