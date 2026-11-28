@@ -22,7 +22,11 @@ Hidden experiment, not linked from the game. Open `survivors.html` directly to t
 ## Included in this build
 
 - Main menu, new run, continue, three-Pokémon starter selection, Pokédex search.
-- 151 Kanto Pokémon, species types and base stats, 612 move records, generated four-move starting loadouts.
+- 151 Kanto Pokémon with Showdown data: base stats, abilities, real level-up learnsets (421 moves with accuracy, priority, PP, added effects, drain, recoil and multi-hit), evolutions during runs.
+- Natures (+10%/−10%), random IVs, EVs earned from defeated foes, gender.
+- Abilities: about 70 have battle effects (Blaze/Torrent/Overgrow, Levitate, Intimidate, Static, Sturdy, Technician, No Guard, …); the rest are shown but inactive (marked *).
+- 37 held items (Leftovers, berries, Choice items, Life Orb, Focus Sash, type boosters, …), sold in shops and given from the roster.
+- Move areas on the grid come from move data: line, cone, burst or self; lines and cones stop at obstacles.
 - Tactical grid combat, optional movement before one move, speed-based turn order, AI opponent turns, type effectiveness, STAB, critical hits, stat stages, status moves, PP and directional area targeting.
 - Capture attempt when the last wild Pokémon remains alive; groups may contain multiple wild Pokémon.
 - Wild, trainer, and special event encounters (shop, Pokémon trader, or choose one of three Pokémon).
@@ -33,10 +37,11 @@ Hidden experiment, not linked from the game. Open `survivors.html` directly to t
 
 ## Data and asset sources
 
-- Species data and move records: https://github.com/fanzeyi/pokemon.json
+- Species, moves, abilities, items, learnsets and natures: Pokémon Showdown data (MIT License, see `data/SHOWDOWN-LICENSE.txt`), https://github.com/smogon/pokemon-showdown. Rebuild with `node tools/build-showdown-data.mjs <showdown>/data`.
+- Original species data: https://github.com/fanzeyi/pokemon.json
 - Animated sprites: https://github.com/teobz/pkmn-hgss-animated-overworld-sprites
 - Pokémon characters are the property of their respective rights holders. This fan project is unofficial.
 
 ## Accuracy / balance notes
 
-The current move catalogue has 612 records. The current four-move loadouts are generated from a first-generation move pool by type and role; they are not an audited canonical level-up learnset for each individual species. Encounter generation, special move effects, enemy AI, encounter pacing and balance all need further playtesting. Saving is local to the browser and does not sync between browsers or devices.
+Learnsets use the newest generation with level-up data for each species. Item and trade evolutions happen at a set level (Lv. 30 for stones, Lv. 36 for trades). Weather, terrain, switching and a few complex moves are not simulated, so those moves report that they have no effect. Encounter pacing and balance still need playtesting.

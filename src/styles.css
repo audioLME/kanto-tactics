@@ -610,3 +610,8 @@ img{image-rendering:pixelated}
   .bm-actions{grid-column:1/-1}
   .battle-popup{left:12px;right:12px;width:auto;top:120px;transform:none}
 }
+.mon-traits{display:block;font-size:10px;opacity:.75;margin-top:2px}
+.item-control{display:flex;gap:4px;align-items:center;margin-top:5px}
+.item-control select{width:150px;min-height:28px;padding:3px;font-size:10px}
+.bcard-extra{font-size:11px;opacity:.75;margin-top:4px}
+.bp-row .mon-traits{font-size:10px}

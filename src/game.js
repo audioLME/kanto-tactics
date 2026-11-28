@@ -1,7 +1,8 @@
 import {
   COLS, ROWS, TILE, uid, capacityForBadges, createCreature, addExperience,
   typeEffectiveness, calculateDamage, moveEffect, isSelfMove, affectedTiles,
-  createMap, canStand, occupied, reachableMap, directionTo, applyStage, stageMultiplier
+  createMap, canStand, occupied, reachableMap, directionTo, applyStage, stageMultiplier,
+  NATURES, STAT_KEYS, STAT_LABEL, natureMult, rollAbility, recalcLevel, ABILITY_EFFECTS, abilityImmunity
 } from "./core.js";
 import { TILE_ART, TILE_ATLAS } from "./tilesets.js";
 import { drawBattle as drawIsoBattle, pickTile, terrainInfo, ensureHeights } from "./iso.js";
@@ -108,6 +109,7 @@ function encounterLabel(n){
   return "ENCOUNTER "+n;
 }
 function nextArea(no,boss){return boss&&area(boss.area)?area(boss.area):data.areas[(no-1)%data.areas.length];}
+function uniqueItems(n){const pool=data.items.slice(),out=[];while(out.length<n&&pool.length)out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);return out;}
 function genEvent(no){
   const roll=Math.random(),type=roll<.34?"shop":roll<.67?"trader":"capture",max=maxSpeciesFor(no),event={type};
   if(type==="capture")event.offers=uniqueSpecies(3,max);
@@ -115,7 +117,8 @@ function genEvent(no){
   if(type==="shop")event.stock=[
     {id:"potion",name:"Potion",price:30,desc:"Heal the active Pokémon by 40% of maximum HP during its turn."},
     {id:"revive",name:"Revive",price:65,desc:"Revive a fainted party Pokémon at 35% HP between encounters."},
-    {id:"relic",name:"Tactical Charm",price:95,desc:"A permanent run relic that adds 8% damage to attacks."}
+    {id:"relic",name:"Tactical Charm",price:95,desc:"A permanent run relic that adds 8% damage to attacks."},
+    ...uniqueItems(2).map(it=>({id:"held:"+it.name,name:it.name,price:it.berry?40:110,desc:it.desc+" Held item: give it to a Pokémon from your roster."}))
   ];
   return event;
 }
@@ -145,6 +148,7 @@ function createNextEncounter(){
   }else{
     run.battle=createBattle(run.currentEncounter,boss);
     if(!run.battle){run.status="dead";save();render();return;}
+    startOfBattleAbilities(run.battle);
     run.battle.mons.forEach(m=>{store.profile.seen[m.speciesId]=true;});save();screen="run";render();resumeBattle();
   }
 }
@@ -184,6 +188,7 @@ function createBattle(enc,boss){
   const placed=[];
   playerMons.forEach(m=>{const p=randomSpawn(map,"left",placed,m);m.x=p[0];m.y=p[1];m.face="right";placed.push(m);});
   enemies.forEach(m=>{const p=randomSpawn(map,"right",placed,m);m.x=p[0];m.y=p[1];m.face="left";placed.push(m);});
+  enemies.forEach(m=>{if(boss||enc.kind!=="wild"){if(Math.random()<(boss?.8:.3))m.item=rand(data.items).name;}else if(Math.random()<.15)m.item="Oran Berry";});
   const bossLine=boss?[boss.name+" steps forward. "+boss.rule]:enc.kind==="wild"?"Wild Pokémon approach. You can recruit the last surviving wild Pokémon.":"A Trainer challenges you!";
   return {id:uid("battle"),number:enc.number,type:enc.kind,areaId:enc.areaId,mons:playerMons.concat(enemies),map,phase:"idle",activeId:null,clock:0,moved:false,selectedMoveId:null,direction:"right",smoke:[],smokeOwner:null,screens:{},log:[bossLine],result:null,busy:false,boss:boss?JSON.parse(JSON.stringify(boss)):null,enemyTeamSize:enemies.length,quick:false};
 }
@@ -191,6 +196,59 @@ function addLog(s){
   const b=battle();if(!b)return;b.log.push(s);if(b.log.length>10)b.log.splice(0,b.log.length-10);
 }
 function alive(list){return list.filter(m=>m.hp>0);}
+// ---- natures, abilities, held items ----
+function ensureTraits(m){
+  if(!m||m.nature)return;
+  const sp=species(m.speciesId);
+  m.nature="Hardy";m.ivs={hp:31,attack:31,defense:31,specialAttack:31,specialDefense:31,speed:31};m.evs={hp:0,attack:0,defense:0,specialAttack:0,specialDefense:0,speed:0};
+  m.ability=sp?rollAbility(sp):null;m.item=m.item||null;m.canEvolve=!!(sp&&sp.evolutions&&sp.evolutions.length);
+}
+function migrateRun(){
+  if(!run)return;
+  run.items=run.items||{};run.items.held=run.items.held||{};
+  [...(run.party||[]),...(run.reserve||[]),...((run.battle&&run.battle.mons)||[])].forEach(ensureTraits);
+}
+const has=(m,ab)=>m&&m.ability===ab;
+const holds=(m,it)=>m&&m.item===it;
+function abilityLine(m){const d=ABILITY_EFFECTS[m.ability]||data.abilitiesByName?.get(m.ability)?.desc||"";return m.ability?m.ability+(ABILITY_EFFECTS[m.ability]?"":" (no battle effect yet)"):"";}
+function natureLine(m){const n=NATURES[m.nature]||[];return m.nature?(m.nature+(n.length?" (+"+STAT_LABEL[n[0]]+" −"+STAT_LABEL[n[1]]+")":" (neutral)")):"";}
+function lowerStat(target,stat,delta,source){
+  if(delta<0&&source&&source.team!==target.team){
+    if(has(target,"Clear Body")||has(target,"White Smoke")){addLog(target.name+"'s "+target.ability+" prevents stat loss!");return false;}
+    if(stat==="attack"&&has(target,"Hyper Cutter")){addLog(target.name+"'s Hyper Cutter prevents Attack loss!");return false;}
+    if(stat==="defense"&&has(target,"Big Pecks")){addLog(target.name+"'s Big Pecks prevents Defense loss!");return false;}
+    if(stat==="accuracy"&&has(target,"Keen Eye")){addLog(target.name+"'s Keen Eye prevents accuracy loss!");return false;}
+  }
+  return applyStage(target,stat,delta);
+}
+const STAT_NAMES={attack:"Attack",defense:"Defense",specialAttack:"Sp. Atk",specialDefense:"Sp. Def",speed:"Speed",accuracy:"accuracy",evasion:"evasion"};
+function applyBoosts(target,boosts,source){
+  for(const [k,v] of Object.entries(boosts||{})){
+    if(!STAT_NAMES[k]||!v)continue;
+    if(k==="evasion"){if(lowerStat(target,"accuracy",-v,source))addLog(target.name+"'s evasion "+(v>0?"rose!":"fell!"));continue;}
+    if(lowerStat(target,k,v,source))addLog(target.name+"'s "+STAT_NAMES[k]+(v>=2?" rose sharply!":v>0?" rose!":v<=-2?" harshly fell!":" fell!"));
+  }
+}
+function hurt(m,amount,why){
+  if(m.hp<=0||amount<=0)return 0;
+  const d=Math.min(m.hp,Math.max(1,Math.floor(amount)));m.hp-=d;addLog(m.name+" lost "+d+" HP"+(why?" ("+why+")":"")+".");
+  if(m.hp<=0)addLog(m.name+" fainted!");else checkBerry(m);
+  return d;
+}
+function heal(m,amount,why){
+  if(m.hp<=0)return 0;const g=Math.min(m.maxHp-m.hp,Math.max(1,Math.floor(amount)));if(g<=0)return 0;m.hp+=g;addLog(m.name+" restored "+g+" HP"+(why?" ("+why+")":"")+".");return g;
+}
+function checkBerry(m){
+  if(m.hp<=0||m.hp>m.maxHp/2)return;
+  if(holds(m,"Oran Berry")){m.item=null;heal(m,10,"Oran Berry");}
+  else if(holds(m,"Sitrus Berry")){m.item=null;heal(m,m.maxHp/4,"Sitrus Berry");}
+}
+function startOfBattleAbilities(b){
+  b.mons.filter(m=>has(m,"Intimidate")).forEach(m=>{
+    addLog(m.name+"'s Intimidate!");
+    b.mons.filter(o=>o.team!==m.team&&o.hp>0).forEach(o=>{if(lowerStat(o,"attack",-1,m))addLog(o.name+"'s Attack fell!");});
+  });
+}
 function foesOf(actor,b=battle()){return b?b.mons.filter(m=>m.team!==actor.team&&m.hp>0):[];}
 function winner(b){
   if(!alive(b.mons.filter(m=>m.team===0)).length)return "loss";
@@ -231,6 +289,14 @@ function finishBattle(outcome,captured){
     const coins=Math.floor((isBoss?90+b.number:enemyCoins+b.number*2)*(outcome==="capture"?.45:1));
     run.money+=coins;run.summary.coinsEarned+=coins;run.summary.wins++;
     const xp=(isBoss?42:14)+Math.floor(b.number*.65)+b.enemyTeamSize*4;
+    // Effort values: each defeated foe gives 4 EVs in its highest base stat (max 252 per stat, 510 total).
+    const foes=b.mons.filter(m=>m.team===1&&m.hp<=0);
+    run.party.forEach(m=>{
+      ensureTraits(m);
+      foes.forEach(f=>{const sp=species(f.speciesId);if(!sp)return;const k=STAT_KEYS.reduce((a,c)=>sp.base[c]>sp.base[a]?c:a,"hp");
+        const total=STAT_KEYS.reduce((t,c)=>t+(m.evs[c]||0),0);const add=Math.min(4,252-(m.evs[k]||0),510-total);if(add>0)m.evs[k]=(m.evs[k]||0)+add;});
+      recalcLevel(m,data);
+    });
     run.party.forEach(m=>addExperience(m,xp,data).forEach(addLog));
     healAfterWin(isBoss);
     if(captured){
@@ -269,15 +335,26 @@ function endTurn(quick){
   save();render();
   setTimeout(beginNextTurn,180);
 }
-function applyStatus(target,status){
+const STATUS_BLOCK={sleep:["Insomnia","Vital Spirit"],paralysis:["Limber"],poison:["Immunity"],confusion:["Own Tempo"],freeze:["Magma Armor"],burn:["Water Veil"]};
+const STATUS_TYPE_BLOCK={paralysis:["Electric"],poison:["Poison","Steel"],burn:["Fire"],freeze:["Ice"],seeded:["Grass"]};
+function applyStatus(target,status,source){
   if(!target||target.hp<=0)return false;
-  if(status==="seeded"){target.seeded=true;return true;}
+  if((STATUS_TYPE_BLOCK[status]||[]).some(t=>target.types.includes(t)))return false;
+  if((STATUS_BLOCK[status]||[]).includes(target.ability)){addLog(target.name+"'s "+target.ability+" prevents it!");return false;}
+  if(status==="seeded"){if(target.seeded)return false;target.seeded=true;return true;}
+  if(status==="confusion"){if(target.confused)return false;target.confused=2+Math.floor(Math.random()*3);return true;}
   if(target.status&&target.status!=="focus")return false;
   target.status=status;target.statusTurns=status==="sleep"?2+Math.floor(Math.random()*2):0;
+  if(holds(target,"Lum Berry")){target.item=null;target.status=null;addLog(target.name+"'s Lum Berry cured it!");return false;}
+  if(has(target,"Synchronize")&&source&&source!==target&&["poison","paralysis","burn"].includes(status)&&!source.status){source.status=status;addLog(target.name+"'s Synchronize passed "+status+" to "+source.name+"!");}
   return true;
 }
 function accuracyChance(actor,target,mv,b){
+  if(has(actor,"No Guard")||has(target,"No Guard"))return 1;
   let acc=mv.accuracy==null?1:mv.accuracy/100;
+  if(has(actor,"Compound Eyes"))acc*=1.3;
+  if(has(actor,"Hustle")&&mv.category==="physical")acc*=.8;
+  if(holds(target,"Bright Powder"))acc*=.9;
   acc*=stageMultiplier(actor.stages.accuracy||0);
   if(b.map.cells[actor.y][actor.x].terrain==="tall"&&!actor.types.includes("Grass"))acc*=.9;
   if(b.map.cells[target.y][target.x].terrain==="tall"&&!target.types.includes("Grass"))acc*=.9;
@@ -292,8 +369,19 @@ function runMoveEffect(actor,target,mv,effect,b){
     b.mons.forEach(m=>{m.stages={attack:0,defense:0,specialAttack:0,specialDefense:0,speed:0,accuracy:0};});
     addLog("Haze reset all stat stages.");return true;
   }
+  if(effect.boosts){
+    const targets=effect.target==="self"?[actor]:effect.target==="all"?alive(b.mons):[target].filter(Boolean);
+    if(!targets.length){addLog("No target was in range.");return true;}
+    targets.forEach(t=>{
+      if(t!==actor&&effect.target==="opponent"&&Math.random()>accuracyChance(actor,t,mv,b)){addLog(mv.name+" missed "+t.name+"!");return;}
+      applyBoosts(t,effect.boosts,actor);
+    });
+    if(effect.status&&target&&applyStatus(target,effect.status,actor))addLog(target.name+" is afflicted with "+effect.status+"!");
+    return true;
+  }
   if(effect.heal){
     if(effect.cure){actor.status=null;actor.statusTurns=0;actor.seeded=false;}
+    if(effect.selfSleep){actor.status="sleep";actor.statusTurns=2;}
     const amount=effect.heal>=1?actor.maxHp:Math.max(1,Math.floor(actor.maxHp*effect.heal));
     const gained=Math.min(amount,actor.maxHp-actor.hp);actor.hp+=gained;
     addLog(gained?actor.name+" recovered "+gained+" HP.":actor.name+" is already at full HP.");return true;
@@ -313,7 +401,7 @@ function runMoveEffect(actor,target,mv,effect,b){
   if(effect.status){
     if(!target){addLog("No target was in range.");return true;}
     if(Math.random()<accuracyChance(actor,target,mv,b)){
-      if(applyStatus(target,effect.status))addLog(target.name+" is afflicted with "+effect.status+"!");
+      if(applyStatus(target,effect.status,actor))addLog(target.name+(effect.status==="seeded"?" was seeded!":effect.status==="confusion"?" became confused!":" is afflicted with "+effect.status+"!"));
       else addLog("It had no further effect.");
     }else addLog(mv.name+" missed "+target.name+"!");
     return true;
@@ -331,31 +419,78 @@ function resolveMove(actor,id,direction){
   addLog(actor.name+" used "+mv.name+"!");
   if(mv.category==="status"||effect){
     if(isSelfMove(mv))runMoveEffect(actor,null,mv,effect||{target:"self",stat:"defense",delta:1},b);
-    else if(effect&&(effect.target==="opponent"&&(effect.status||effect.stat||effect.skip))){
+    else if(effect&&(effect.target==="opponent"&&(effect.status||effect.stat||effect.skip||effect.boosts))){
       if(!hits.length)addLog("…but nothing was in range.");
       hits.forEach(t=>runMoveEffect(actor,t,mv,effect,b));
     }else if(effect&&effect.target==="self")runMoveEffect(actor,null,mv,effect,b);
     else if(effect&&effect.target==="all")runMoveEffect(actor,null,mv,effect,b);
     else if(!effect){
-      if(!hits.length)addLog("Nothing happened.");
-      hits.forEach(t=>{if(Math.random()<accuracyChance(actor,t,mv,b)){applyStage(t,"defense",-1);addLog(t.name+"'s Defense fell!");}else addLog(mv.name+" missed "+t.name+".");});
+      addLog("But nothing happened. ("+mv.name+" has no effect in this game yet.)");
     }
   }else{
     if(!hits.length)addLog("…but nothing was in range.");
+    let dealt=0;
     hits.forEach(target=>{
+      if(target.hp<=0||actor.hp<=0)return;
       if(Math.random()>accuracyChance(actor,target,mv,b)){addLog(mv.name+" missed "+target.name+".");return;}
-      const r=calculateDamage(actor,target,mv);
-      if(r.effectiveness===0){addLog("It had no effect on "+target.name+".");return;}
-      const boost=1+(run.relics||[]).reduce((s,x)=>s+(x.damage||0),0);
-      const screen=target.team===0&&b.screens[target.team+":defense"]>0?.5:1;
-      const dmg=Math.min(target.hp,Math.max(0,Math.floor(r.damage*boost*screen)));
-      target.hp=Math.max(0,target.hp-dmg);
-      addLog(target.name+" took "+dmg+" damage.");
-      if(r.critical)addLog("Critical hit!");
-      if(r.effectiveness>1)addLog("It's super effective!");
-      else if(r.effectiveness<1)addLog("It's not very effective…");
+      if(mv.ohko){
+        if(target.level>actor.level||has(target,"Sturdy")){addLog(target.name+" is unaffected!");return;}
+        target.hp=0;addLog("It's a one-hit KO! "+target.name+" fainted!");return;
+      }
+      const hitsN=mv.multihit?(has(actor,"Skill Link")?mv.multihit[1]:mv.multihit[0]+Math.floor(Math.random()*(mv.multihit[1]-mv.multihit[0]+1))):1;
+      let total=0,landed=0,lastR=null;
+      for(let h=0;h<hitsN&&target.hp>0;h++){
+        const r=calculateDamage(actor,target,mv);lastR=r;
+        if(r.immune){
+          if(r.immune==="heal"){addLog(target.name+"'s "+target.ability+" absorbs the attack!");heal(target,target.maxHp/4);}
+          else addLog(target.name+"'s "+target.ability+" makes it immune!");
+          return;
+        }
+        if(r.effectiveness===0){addLog("It had no effect on "+target.name+".");return;}
+        const boost=1+(run.relics||[]).reduce((s2,x)=>s2+(x.damage||0),0);
+        const screen=target.team===0&&b.screens[target.team+":defense"]>0?.5:1;
+        let dmg=Math.min(target.hp,Math.max(0,Math.floor(r.damage*boost*screen)));
+        if(dmg>=target.hp&&target.hp===target.maxHp&&(has(target,"Sturdy")||holds(target,"Focus Sash"))){
+          dmg=target.hp-1;addLog(target.name+" endured the hit with "+(has(target,"Sturdy")?"Sturdy":"its Focus Sash")+"!");if(holds(target,"Focus Sash"))target.item=null;
+        }
+        target.hp=Math.max(0,target.hp-dmg);total+=dmg;landed++;
+        if(r.critical)addLog("Critical hit!");
+        // contact punishments
+        if((mv.flags||[]).includes("contact")&&actor.hp>0){
+          const roll=Math.random();
+          if(has(target,"Static")&&roll<.3&&applyStatus(actor,"paralysis",target))addLog(target.name+"'s Static paralyzed "+actor.name+"!");
+          if(has(target,"Poison Point")&&roll<.3&&applyStatus(actor,"poison",target))addLog(target.name+"'s Poison Point poisoned "+actor.name+"!");
+          if(has(target,"Flame Body")&&roll<.3&&applyStatus(actor,"burn",target))addLog(target.name+"'s Flame Body burned "+actor.name+"!");
+          if(has(target,"Effect Spore")&&roll<.3){const st=rand(["poison","paralysis","sleep"]);if(applyStatus(actor,st,target))addLog(target.name+"'s Effect Spore: "+actor.name+" is afflicted with "+st+"!");}
+          if((has(target,"Rough Skin")||has(target,"Iron Barbs"))&&!has(actor,"Magic Guard"))hurt(actor,actor.maxHp/8,target.ability);
+          if(holds(target,"Rocky Helmet")&&!has(actor,"Magic Guard"))hurt(actor,actor.maxHp/6,"Rocky Helmet");
+        }
+      }
+      if(!landed)return;
+      dealt+=total;
+      addLog(target.name+" took "+total+" damage"+(hitsN>1?" ("+landed+" hits)":"")+".");
+      if(lastR&&lastR.effectiveness>1)addLog("It's super effective!");
+      else if(lastR&&lastR.effectiveness<1)addLog("It's not very effective…");
       if(target.hp<=0)addLog(target.name+" fainted!");
+      else{
+        checkBerry(target);
+        // added effects (secondary chances)
+        if(!has(target,"Shield Dust"))for(const sec of mv.secondary||[]){
+          const chance=Math.min(100,sec.chance*(has(actor,"Serene Grace")?2:1));
+          if(Math.random()*100>=chance)continue;
+          if(sec.status&&applyStatus(target,sec.status,actor))addLog(target.name+(sec.status==="confusion"?" became confused!":" is afflicted with "+sec.status+"!"));
+          if(sec.boosts)applyBoosts(target,sec.boosts,actor);
+        }
+      }
+      for(const sec of mv.secondary||[])if(sec.selfBoosts&&Math.random()*100<sec.chance)applyBoosts(actor,sec.selfBoosts,actor);
+      if(mv.drain&&actor.hp>0)heal(actor,total*mv.drain,"drain");
+      if(mv.recoil&&!has(actor,"Rock Head")&&!has(actor,"Magic Guard"))hurt(actor,total*mv.recoil,"recoil");
     });
+    if(dealt>0&&actor.hp>0){
+      if(mv.selfBoosts)applyBoosts(actor,mv.selfBoosts,actor);
+      if(holds(actor,"Life Orb")&&!has(actor,"Magic Guard"))hurt(actor,actor.maxHp/10,"Life Orb");
+      if(holds(actor,"Shell Bell"))heal(actor,dealt/8,"Shell Bell");
+    }
   }
   if(actor.seeded&&actor.hp>0){const drain=Math.min(actor.hp,Math.max(1,Math.ceil(actor.maxHp*.05)));actor.hp-=drain;addLog(actor.name+" lost "+drain+" HP to Leech Seed.");}
   const w=winner(b);
@@ -406,6 +541,22 @@ function confirmMove(){
 }
 function cancelAim(){const b=battle();if(!b||b.busy||b.phase!=="aim")return;b.phase=b.moved?"act":"move";b.selectedMoveId=null;save();render();}
 function skipBadStatus(a,b){
+  // start-of-turn abilities and held items
+  if(has(a,"Speed Boost")&&applyStage(a,"speed",1))addLog(a.name+"'s Speed Boost raised its Speed!");
+  if(has(a,"Shed Skin")&&a.status&&Math.random()<.3){addLog(a.name+" shed its skin and cured its "+a.status+"!");a.status=null;}
+  if(holds(a,"Leftovers")&&a.hp<a.maxHp)heal(a,a.maxHp/16,"Leftovers");
+  if(holds(a,"Black Sludge")){if(a.types.includes("Poison")){if(a.hp<a.maxHp)heal(a,a.maxHp/16,"Black Sludge");}else hurt(a,a.maxHp/8,"Black Sludge");}
+  if(a.status==="freeze"){
+    if(Math.random()<.2){a.status=null;addLog(a.name+" thawed out!");}
+    else{addLog(a.name+" is frozen solid!");return true;}
+  }
+  if(a.status==="burn"&&!has(a,"Magic Guard"))hurt(a,a.maxHp/16,"burn");
+  if(a.hp<=0)return true;
+  if(a.confused){
+    a.confused--;
+    if(a.confused<=0){addLog(a.name+" snapped out of confusion!");}
+    else if(Math.random()<1/3){hurt(a,a.maxHp*.08,"confusion");return true;}
+  }
   if(a.status==="sleep"){
     a.statusTurns=(a.statusTurns||1)-1;
     if(a.statusTurns<=0){a.status=null;addLog(a.name+" woke up!");}
@@ -416,7 +567,8 @@ function skipBadStatus(a,b){
     const loss=Math.min(a.hp,Math.max(1,Math.floor(a.maxHp*.08)));a.hp-=loss;addLog(a.name+" hurt itself in confusion ("+loss+" HP).");return true;
   }else if(a.status==="confusion"&&Math.random()<.25)a.status=null;
   if(a.status==="poison"){
-    const d=Math.min(a.hp,Math.max(1,Math.ceil(a.maxHp/16)));a.hp-=d;addLog(a.name+" takes "+d+" poison damage.");
+    if(has(a,"Poison Heal")){if(a.hp<a.maxHp)heal(a,a.maxHp/8,"Poison Heal");}
+    else if(!has(a,"Magic Guard")){const d=Math.min(a.hp,Math.max(1,Math.ceil(a.maxHp/16)));a.hp-=d;addLog(a.name+" takes "+d+" poison damage.");}
   }
   if(a.seeded){const d=Math.min(a.hp,Math.max(1,Math.ceil(a.maxHp*.05)));a.hp-=d;addLog(a.name+" loses "+d+" HP to Leech Seed.");}
   return false;
@@ -523,6 +675,7 @@ function buy(itemId){
   if(itemId==="potion")run.items.potion++;
   else if(itemId==="revive")run.items.revive++;
   else if(itemId==="relic")run.relics.push({id:uid("relic"),name:"Tactical Charm",damage:.08});
+  else if(itemId.startsWith("held:")){run.items.held=run.items.held||{};const n=itemId.slice(5);run.items.held[n]=(run.items.held[n]||0)+1;}
   save();render();notify(item.name+" purchased.");
 }
 function chooseTrade(id){
@@ -561,22 +714,41 @@ function hpbar(mon){
   const r=Math.max(0,Math.min(1,mon.hp/Math.max(1,mon.maxHp)));
   return '<div class="hp"><span class="'+(r<.25?"critical":r<.5?"low":"")+'" style="width:'+(r*100)+'%"></span></div>';
 }
+function giveItem(monUid,name){
+  const m=[...run.party,...run.reserve].find(x=>x.uid===monUid);if(!m)return;
+  run.items.held=run.items.held||{};
+  if(m.item){run.items.held[m.item]=(run.items.held[m.item]||0)+1;}
+  m.item=null;
+  if(name&&run.items.held[name]>0){run.items.held[name]--;if(!run.items.held[name])delete run.items.held[name];m.item=name;}
+  save();render();notify(name?m.name+" is now holding "+name+".":m.name+"'s item was returned to the bag.");
+}
+function monTraits(m){
+  ensureTraits(m);
+  const ab=m.ability?'<span title="'+esc(ABILITY_EFFECTS[m.ability]||data.abilitiesByName.get(m.ability)?.desc||"")+'">'+esc(m.ability)+(ABILITY_EFFECTS[m.ability]?"":"*")+'</span>':"";
+  return '<small class="mon-traits">'+esc(natureLine(m))+' · '+ab+(m.item?' · @ '+esc(m.item):'')+'</small>';
+}
+function itemControl(m,can){
+  const bag=Object.entries(run.items.held||{}).filter(([,n])=>n>0);
+  if(!can||(!bag.length&&!m.item))return "";
+  return '<div class="item-control"><select class="search" data-role="item-select" data-uid="'+m.uid+'"><option value="">'+(m.item?"Take "+esc(m.item):"No item")+'</option>'+bag.map(([n,c])=>'<option value="'+esc(n)+'">'+esc(n)+' ×'+c+'</option>').join("")+'</select><button class="btn small" data-action="give-item" data-uid="'+m.uid+'">Give</button></div>';
+}
 function renderRoster(){
   if(!run)return "";
   const can=!(curEncounter()&&curEncounter().stage==="battle");
   let html='<section class="panel"><div class="panel-head"><h2>Party & reserve</h2><span class="tag">'+run.party.length+'/'+cap()+' PARTY</span></div><div class="panel-body"><p class="note">Party capacity grows after badges 2, 4, and 6. Extra recruits wait in reserve. Swap between encounters.</p><div class="team-list">';
-  html+=run.party.map(m=>'<div class="team-item">'+showSprite(m.speciesId,"down","mon-art")+'<div class="team-info"><strong>'+esc(m.name)+' · Lv.'+m.level+'</strong><small>'+m.hp+'/'+m.maxHp+' HP · '+m.types.join("/")+'</small>'+hpbar(m)+'</div>'+(m.hp<=0&&run.items.revive>0&&can?'<button class="btn small" data-action="revive" data-uid="'+m.uid+'">Revive</button>':"")+'</div>').join("");
+  html+=run.party.map(m=>'<div class="team-item">'+showSprite(m.speciesId,"down","mon-art")+'<div class="team-info"><strong>'+esc(m.name)+' · Lv.'+m.level+'</strong><small>'+m.hp+'/'+m.maxHp+' HP · '+m.types.join("/")+'</small>'+monTraits(m)+hpbar(m)+itemControl(m,can)+'</div>'+(m.hp<=0&&run.items.revive>0&&can?'<button class="btn small" data-action="revive" data-uid="'+m.uid+'">Revive</button>':"")+'</div>').join("");
   html+='</div>';
   if(run.reserve.length){
     html+='<div style="margin-top:16px"><div class="row-between"><h3 style="font-size:12px">Reserve</h3><span class="tag">'+run.reserve.length+' STORED</span></div><div class="team-list">';
     html+=run.reserve.map(m=>{
       const replaceOptions=run.party.map(p=>'<option value="'+p.uid+'">'+esc(p.name)+'</option>').join("");
       const action=run.party.length<cap()?'<button class="btn small" data-action="add-reserve" data-uid="'+m.uid+'" '+(!can?"disabled":"")+'>Add</button>':'<div style="display:flex;gap:4px;align-items:center"><select class="search" style="width:125px;min-height:30px;padding:4px;font-size:10px" data-role="swap-select" data-reserve="'+m.uid+'" '+(!can?"disabled":"")+'>'+replaceOptions+'</select><button class="btn small" data-action="swap-reserve" data-uid="'+m.uid+'" '+(!can?"disabled":"")+'>Swap</button></div>';
-      return '<div class="team-item">'+showSprite(m.speciesId,"down","mon-art")+'<div class="team-info"><strong>'+esc(m.name)+' · Lv.'+m.level+'</strong><small>'+m.hp+'/'+m.maxHp+' HP</small>'+hpbar(m)+'</div>'+action+(m.hp<=0&&run.items.revive>0&&can?'<button class="btn small" data-action="revive" data-uid="'+m.uid+'">Revive</button>':"")+'</div>';
+      return '<div class="team-item">'+showSprite(m.speciesId,"down","mon-art")+'<div class="team-info"><strong>'+esc(m.name)+' · Lv.'+m.level+'</strong><small>'+m.hp+'/'+m.maxHp+' HP</small>'+monTraits(m)+hpbar(m)+itemControl(m,can)+'</div>'+action+(m.hp<=0&&run.items.revive>0&&can?'<button class="btn small" data-action="revive" data-uid="'+m.uid+'">Revive</button>':"")+'</div>';
     }).join("");
     html+='</div></div>';
   }
-  html+='<p class="note" style="margin-bottom:0">Items: '+run.items.potion+' Potions · '+run.items.revive+' Revives · '+run.relics.length+' relics.</p></div></section>';
+  const held=Object.entries(run.items.held||{}).filter(([,n])=>n>0).map(([n,c])=>n+" ×"+c).join(", ");
+  html+='<p class="note" style="margin-bottom:0">Items: '+run.items.potion+' Potions · '+run.items.revive+' Revives · '+run.relics.length+' relics'+(held?' · Held items in bag: '+esc(held):'')+'. Abilities marked * have no battle effect yet.</p></div></section>';
   return html;
 }
 function topMetrics(){
@@ -903,7 +1075,7 @@ function battleMoveList(b,a){
   const rows=a.moves.map(id=>{
     const mv=move(id);if(!mv)return "";
     const pp=a.pp[id]||0,dis=!mine||pp<=0;
-    return '<button class="bmove'+(b.selectedMoveId===id?" sel":"")+'" data-action="select-move" data-id="'+id+'" '+(dis?"disabled":"")+' title="'+esc(mv.type+" · "+(mv.category==="status"?"Status":(mv.power||"—")+" power")+(mv.accuracy?" · "+mv.accuracy+"% acc":""))+'">'+typeIcon(mv.type)+'<span class="bm-name">'+esc(mv.name)+'</span><span class="bm-pp">PP '+pp+'/'+mv.pp+'</span></button>';
+    return '<button class="bmove'+(b.selectedMoveId===id?" sel":"")+'" data-action="select-move" data-id="'+id+'" '+(dis?"disabled":"")+' title="'+esc(mv.type+" · "+(mv.category==="status"?"Status":(mv.power||"—")+" power")+(mv.accuracy?" · "+mv.accuracy+"% acc":"")+(mv.shape?" · "+mv.shape.kind+(mv.shape.range?" "+mv.shape.range:""):"")+(mv.desc?"\n"+mv.desc:""))+'">'+typeIcon(mv.type)+'<span class="bm-name">'+esc(mv.name)+'</span><span class="bm-pp">PP '+pp+'/'+mv.pp+'</span></button>';
   }).join("");
   let foot="";
   if(b.phase==="aim"&&mine)foot='<div class="bm-actions"><button class="bm-btn primary" data-action="confirm-move">Use '+esc(move(b.selectedMoveId)?.name||"move")+'</button><button class="bm-btn" data-action="cancel-aim">Cancel</button><span>Click a tile or use WASD to aim.</span></div>';
@@ -912,7 +1084,7 @@ function battleMoveList(b,a){
 }
 function battlePanelHtml(b,a){
   if(battlePanel==="party"){
-    return '<div class="battle-popup"><div class="bp-title">Your Pokémon<button data-action="cmd-close">✕</button></div>'+b.mons.filter(m=>m.team===0).map(m=>'<div class="bp-row'+(m.hp<=0?" fainted":"")+'">'+showSprite(m.speciesId,"down","bp-sprite")+'<div><b>'+esc(m.name)+' <small>Lv.'+m.level+'</small></b>'+pills(m.types)+hpbar(m)+'<small>'+m.hp+' / '+m.maxHp+' HP'+(m.status?' · '+esc(m.status.toUpperCase()):"")+'</small></div></div>').join("")+'</div>';
+    return '<div class="battle-popup"><div class="bp-title">Your Pokémon<button data-action="cmd-close">✕</button></div>'+b.mons.filter(m=>m.team===0).map(m=>'<div class="bp-row'+(m.hp<=0?" fainted":"")+'">'+showSprite(m.speciesId,"down","bp-sprite")+'<div><b>'+esc(m.name)+' <small>Lv.'+m.level+'</small></b>'+pills(m.types)+hpbar(m)+'<small>'+m.hp+' / '+m.maxHp+' HP'+(m.status?' · '+esc(m.status.toUpperCase()):"")+'</small>'+monTraits(m)+'</div></div>').join("")+'</div>';
   }
   if(battlePanel==="item"){
     const potion=run.items.potion>0&&a&&a.hp<a.maxHp,ball=captureAvailable();
@@ -925,7 +1097,7 @@ function battlePanelHtml(b,a){
 function renderBattle(){
   const enc=curEncounter(),b=battle(),a=activeMon(),areaDef=currentArea();
   const turnName=a?(a.team===0?esc(a.name)+"'s turn":"Opponent: "+esc(a.name)):"…";
-  const card=a?'<div class="bcard-sprite">'+showSprite(a.speciesId,"down","bcard-img")+'</div><div class="bcard-info"><div class="bcard-name">'+esc(a.name)+(a.team?' <em>FOE</em>':'')+'</div><div class="bcard-lv">Lv. '+a.level+'</div><div class="bcard-hp"><span>HP</span>'+hpbar(a)+'</div><div class="bcard-hpnum">'+a.hp+' / '+a.maxHp+'</div><div class="bcard-types">'+a.types.map(t=>'<span class="type type-'+esc(t)+'">'+esc(t)+'</span>').join("")+'</div></div>':'';
+  const card=a?'<div class="bcard-sprite">'+showSprite(a.speciesId,"down","bcard-img")+'</div><div class="bcard-info"><div class="bcard-name">'+esc(a.name)+(a.team?' <em>FOE</em>':'')+'</div><div class="bcard-lv">Lv. '+a.level+'</div><div class="bcard-hp"><span>HP</span>'+hpbar(a)+'</div><div class="bcard-hpnum">'+a.hp+' / '+a.maxHp+'</div><div class="bcard-types">'+a.types.map(t=>'<span class="type type-'+esc(t)+'">'+esc(t)+'</span>').join("")+'</div>'+(a.ability?'<div class="bcard-extra" title="'+esc(ABILITY_EFFECTS[a.ability]||"")+'">'+esc(a.ability)+(a.item?' · '+esc(a.item):'')+'</div>':'')+'</div>':'';
   return '<section class="iso-battle">'+
     '<canvas id="map-canvas" aria-label="Battlefield"></canvas>'+
     '<div class="bpanel turn-box"><b>Turn '+(b.turnCount||1)+'</b><span>'+turnName+'</span></div>'+
@@ -1060,6 +1232,9 @@ function handleAction(btn){
     swapReserve(btn.dataset.uid,selector?selector.value:"");
   }
   else if(act==="revive")revive(btn.dataset.uid);
+  else if(act==="give-item"){
+    const sel=document.querySelector('[data-role="item-select"][data-uid="'+btn.dataset.uid+'"]');giveItem(btn.dataset.uid,sel?sel.value:"");
+  }
 }
 app.addEventListener("click",e=>{
   const btn=e.target.closest("[data-action]");
@@ -1136,10 +1311,12 @@ async function boot(){
     document.documentElement.style.setProperty("--tile-atlas-size-3x",((atlas.naturalWidth||512)*3)+'px '+((atlas.naturalHeight||160)*3)+'px');
     document.documentElement.style.setProperty("--tile-tall-back",'url("'+TILE_ART.tgb+'")');
     document.documentElement.style.setProperty("--tile-tall-front",'url("'+TILE_ART.tgf+'")');
-    const [pRes,mRes,aRes]=await Promise.all([fetch("./data/pokemon.json"),fetch("./data/moves.json"),fetch("./data/areas.json")]);
+    const [pRes,mRes,aRes,abRes,itRes]=await Promise.all(["pokemon","moves","areas","abilities","items"].map(f=>fetch("./data/"+f+".json")));
     if(!pRes.ok||!mRes.ok||!aRes.ok)throw Error("Could not load data JSON.");
-    const pJson=await pRes.json(),mJson=await mRes.json(),aJson=await aRes.json();
-    data={pokemon:pJson.pokemon,moves:mJson.moves,areas:aJson.areas,pokemonById:new Map(pJson.pokemon.map(p=>[p.id,p])),movesById:new Map(mJson.moves.map(m=>[m.id,m])),areasById:new Map(aJson.areas.map(a=>[a.id,a]))};
+    const pJson=await pRes.json(),mJson=await mRes.json(),aJson=await aRes.json(),abJson=abRes.ok?await abRes.json():{abilities:[]},itJson=itRes.ok?await itRes.json():{items:[]};
+    data={pokemon:pJson.pokemon,moves:mJson.moves,areas:aJson.areas,pokemonById:new Map(pJson.pokemon.map(p=>[p.id,p])),movesById:new Map(mJson.moves.map(m=>[m.id,m])),areasById:new Map(aJson.areas.map(a=>[a.id,a])),
+      abilitiesByName:new Map(abJson.abilities.map(a=>[a.name,a])),items:itJson.items,itemsByName:new Map(itJson.items.map(i=>[i.name,i]))};
+    migrateRun();
     if(run&&run.status==="active")screen="menu";
     render();
   }catch(error){
@@ -1148,3 +1325,5 @@ async function boot(){
   }
 }
 boot();
+// Debug/testing hook for automated playtests.
+window.__kt={get run(){return run;},battle:()=>battle(),activeMon:()=>activeMon(),runAITurn:(...a)=>runAITurn(...a),closeReward:()=>closeReward(),next:()=>createNextEncounter(),data:()=>data};
