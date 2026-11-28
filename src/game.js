@@ -4,6 +4,7 @@ import {
   createMap, canStand, occupied, reachableMap, directionTo, applyStage, stageMultiplier
 } from "./core.js";
 import { TILE_ART, TILE_ATLAS } from "./tilesets.js";
+import { drawBattle as drawIsoBattle, pickTile, terrainInfo, ensureHeights } from "./iso.js";
 
 const SAVE_KEY = "kanto-tactics-save-v1";
 const SETTINGS_KEY = "kanto-tactics-settings-v1";
@@ -29,6 +30,7 @@ const BOSS = {
 };
 const BADGES = [["Boulder","Rock"],["Cascade","Water"],["Thunder","Electric"],["Rainbow","Grass"],["Soul","Poison"],["Marsh","Psychic"],["Volcano","Fire"],["Earth","Ground"]];
 const app=document.getElementById("app"),toastEl=document.getElementById("toast");
+let isoCam=null,isoHover=null,battlePanel="",isoLoop=0;
 let data=null,screen="menu",store=loadStore(),run=store.run,starterIds=[1,4,7],starterQuery="",dexQuery="",toastTimer=0,aiToken=0,settingsReturnToPause=false;
 
 function loadSettings(){
@@ -425,7 +427,7 @@ function beginNextTurn(){
   if(b.activeId)return;
   const list=alive(b.mons).sort((a,c)=>a.nextTurn-c.nextTurn||c.speed-a.speed),a=list[0];
   if(!a)return;
-  b.clock=a.nextTurn;b.activeId=a.uid;b.selectedMoveId=null;b.moved=false;b.direction=a.face||"right";
+  b.clock=a.nextTurn;b.activeId=a.uid;b.turnCount=(b.turnCount||0)+1;battlePanel="";b.selectedMoveId=null;b.moved=false;b.direction=a.face||"right";
   if(b.smokeOwner===a.uid){b.smoke=[];b.smokeOwner=null;addLog("The smoke clears.");}
   if(skipBadStatus(a,b)){
     if(a.hp<=0)addLog(a.name+" fainted!");
@@ -678,116 +680,47 @@ function drawAutoTerrain(ctx,setName,kind,b,x,y){
     ctx.drawImage(img,sx*16,sy*16,16,16,x*TILE+qx*half,y*TILE+qy*half,half,half);
   }
 }
+const SPRITE_CACHE=new Map();
+function monSprite(m){
+  const src=spriteUrl(m.speciesId,m.face||"down");if(!src)return null;
+  let im=SPRITE_CACHE.get(src);if(!im){im=new Image();im.src=src;SPRITE_CACHE.set(src,im);}
+  return im;
+}
+function battleInsets(){
+  const w=window.innerWidth,narrow=w<760;
+  return narrow?{top:150,bottom:300,left:8,right:8}:{top:96,bottom:210,left:Math.min(250,w*.2),right:20};
+}
 function drawBattleMap(){
   const canvas=document.getElementById("map-canvas"),b=battle();if(!canvas||!b)return;
-  const ctx=canvas.getContext("2d"),areaDef=currentArea(),palette=areaDef.palette||{},t=TILE,theme=areaDef.theme||"meadow";
-  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;
-  const grass=TILE_IMAGES.grass,tallFront=TILE_IMAGES.tgf,tallBack=TILE_IMAGES.tgb;
-  const wooded=/forest|meadow|garden|grass|poison|graveyard|route|outskirts/i.test(theme);
-  const canopies=[];
-  const paintTree=(name,px,py)=>{
-    const frame=TILE_ATLAS[name];if(!frame)return;
-    const w=frame[2]*t/32,h=frame[3]*t/32,dx=px+(t-w)/2,dy=py+t-h+3;
-    drawAtlasSprite(ctx,name,dx,dy,w,h);
-    canopies.push({frame,x:dx,y:dy,w,h,feet:py+t});
-  };
-  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
-    const c=b.map.cells[y][x],px=x*t,py=y*t;
-    if(c.terrain==="ground"){
-      if(grass&&grass.complete&&grass.naturalWidth)ctx.drawImage(grass,px,py,t,t);
-      else{ctx.fillStyle=palette.ground||"#92bf79";ctx.fillRect(px,py,t,t);}
-      const v=tileMapHash(b.map.seed,x,y,11);
-      if(v<3){ctx.fillStyle="rgba(20,54,32,.16)";ctx.fillRect(px+7+v*7,py+9+(v%3)*11,4,3);}
-      if(c.decor==="flower"&&!c.blocked){
-        if(tileMapHash(b.map.seed,x+13,y+5,7)===0)drawAtlasSprite(ctx,"sun3",px+t*.05,py+t*.20,t*.90,t*.78);
-        else drawAtlasSprite(ctx,["fl_p","fl_b","fl_p2","fl_b2","fl_w1","fl_w2"][tileMapHash(b.map.seed,x,y,6)],px+t*.30,py+t*.48,t*.42,t*.32);
-      }
-    }else if(c.terrain==="path"){
-      drawAutoTerrain(ctx,"sand_set","path",b,x,y);
-    }else if(c.terrain==="water"){
-      drawAutoTerrain(ctx,"water_set","water",b,x,y);
-      if(settings.animations&&tileMapHash(b.map.seed,x,y+Math.floor(performance.now()/550),8)===2){
-        ctx.fillStyle="rgba(255,255,255,.42)";ctx.fillRect(px+t*.22,py+t*.32,t*.28,2);
-      }
-    }else if(c.terrain==="tall"){
-      const img=(y+1<ROWS&&b.map.cells[y+1][x].terrain==="tall")?tallFront:tallBack;
-      if(img&&img.complete&&img.naturalWidth)ctx.drawImage(img,px,py,t,t);
-      else{ctx.fillStyle=palette.grass||"#598d4f";ctx.fillRect(px,py,t,t);}
-    }else if(c.terrain==="stone"){
-      ctx.fillStyle=palette.wall||"#777386";ctx.fillRect(px,py,t,t);
-      const v=tileMapHash(b.map.seed,x,y,5);
-      ctx.fillStyle="rgba(14,18,29,.11)";ctx.fillRect(px+v*5,py+9,t*.28,2);ctx.fillRect(px+14,py+35-v,t*.3,2);
-    }else if(c.terrain==="hot"){
-      ctx.fillStyle="#965747";ctx.fillRect(px,py,t,t);ctx.fillStyle="#d89b5e";ctx.fillRect(px+8,py+12,18,4);ctx.fillRect(px+28,py+34,14,3);
-    }
-  }
-  // Environmental props are real sprite-sheet art from the original prototype.
-  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
-    const c=b.map.cells[y][x],px=x*t,py=y*t,edge=(y===0||y===ROWS-1);
-    if(wooded&&edge&&tileMapHash(b.map.seed,x,y,5)<3){
-      const variants=["tree_round","tree_pine","tree_small","tree_tall"];
-      paintTree(variants[tileMapHash(b.map.seed,x+3,y+9,variants.length)],px,py);
-    }
-    if(c.blocked){
-      const roll=tileMapHash(b.map.seed,x+4,y+11,8);
-      if(wooded&&roll<5){
-        if(roll===0){
-          const bush=["bush1","bush2","bush3","bush4","bush5"][tileMapHash(b.map.seed,x,y,5)];
-          drawAtlasSprite(ctx,bush,px+t*.05,py+t*.32,t*.90,t*.70);
-        }else{
-          const trees=["tree_round","tree_pine","tree_small","tree_tall"];
-          paintTree(trees[tileMapHash(b.map.seed,x+5,y+2,trees.length)],px,py);
-        }
-      }else{
-        const rock=c.decor==="crystal"?"rock_b1":(["rock_g1","rock_m1","rock_b2","rock_g2","rock_m2"][tileMapHash(b.map.seed,x,y,5)]);
-        drawAtlasSprite(ctx,rock,px+t*.08,py+t*.44,t*.84,t*.72);
-      }
-    }else if(c.decor==="rock"&&c.terrain!=="water"){
-      drawAtlasSprite(ctx,"rock_s_g",px+t*.31,py+t*.65,t*.33,t*.29);
-    }
-  }
-  const a=activeMon();
-  if(a&&a.team===0&&b.phase==="move"&&!b.busy){
-    const reach=reachableMap(b.map,b.mons,a);
-    Object.keys(reach).forEach(k=>{
-      const p=reach[k];if(p.d<=0)return;
-      ctx.fillStyle=settings.showGrid?"rgba(64,139,255,.30)":"rgba(64,139,255,.14)";
-      ctx.fillRect(p.x*t+2,p.y*t+2,t-4,t-4);
-      if(settings.showGrid){ctx.strokeStyle="rgba(136,193,255,.90)";ctx.strokeRect(p.x*t+3,p.y*t+3,t-6,t-6);}
-    });
+  const a=activeMon(),areaDef=currentArea(),theme=areaDef.theme||"meadow";
+  let reach=[],attack=[],effectiveness=null;
+  if(a&&a.team===0&&b.phase==="move"&&!b.busy&&!battlePanel){
+    const r=reachableMap(b.map,b.mons,a);reach=Object.values(r).filter(p=>p.d>0);
   }
   if(a&&a.team===0&&b.phase==="aim"&&b.selectedMoveId){
-    const mv=move(b.selectedMoveId),tiles=affectedTiles(a,mv,b.direction,b.map);
-    tiles.forEach(p=>{
-      ctx.fillStyle="rgba(248,151,70,.34)";ctx.fillRect(p[0]*t+2,p[1]*t+2,t-4,t-4);
-      if(settings.showGrid){ctx.strokeStyle="rgba(255,202,123,.94)";ctx.strokeRect(p[0]*t+3,p[1]*t+3,t-6,t-6);}
-    });
-    const set=new Set(tiles.map(p=>p[0]+","+p[1]));
-    foesOf(a,b).filter(m=>set.has(m.x+","+m.y)).forEach(target=>{
-      const mult=typeEffectiveness(mv.type,target.types);ctx.font="bold 11px Manrope";ctx.textAlign="center";
-      ctx.fillStyle=mult>1?"#ffe181":mult===0?"#d3d9e2":mult<1?"#a9c9ff":"#fff";
-      ctx.fillText(mult===0?"×0":"×"+mult,target.x*t+t/2,target.y*t+8);
-    });
+    const mv=move(b.selectedMoveId);attack=affectedTiles(a,mv,b.direction,b.map);
+    const set=new Set(attack.map(p=>p[0]+","+p[1]));effectiveness={};
+    foesOf(a,b).filter(m=>set.has(m.x+","+m.y)).forEach(t=>{effectiveness[t.uid]=typeEffectiveness(mv.type,t.types);});
   }
-  if(b.smoke&&b.smoke.length)b.smoke.forEach(p=>{ctx.fillStyle="rgba(90,90,90,.22)";ctx.fillRect(p[0]*t+2,p[1]*t+2,t-4,t-4);});
-  if(settings.showGrid){
-    ctx.strokeStyle="rgba(18,30,38,.20)";ctx.lineWidth=1;ctx.beginPath();
-    for(let x=0;x<=COLS;x++){ctx.moveTo(x*t+.5,0);ctx.lineTo(x*t+.5,ROWS*t);}
-    for(let y=0;y<=ROWS;y++){ctx.moveTo(0,y*t+.5);ctx.lineTo(COLS*t,y*t+.5);}
-    ctx.stroke();
-  }
-  // Draw tree canopies above Pokémon, fading them slightly when a Pokémon stands beneath.
-  const canopy=document.getElementById("canopy-canvas");
-  if(canopy){
-    const cc=canopy.getContext("2d");cc.clearRect(0,0,canopy.width,canopy.height);cc.imageSmoothingEnabled=false;
-    canopies.sort((a,b)=>a.feet-b.feet).forEach(tree=>{
-      const [sx,sy,sw,sh]=tree.frame,leafHeight=Math.max(1,sh-20);
-      const overlap=b.mons.some(m=>m.hp>0&&m.x*t+ t>tree.x&&m.x*t<tree.x+tree.w&&m.y*t+t>tree.y&&m.y*t<tree.y+tree.h*(leafHeight/sh));
-      cc.save();cc.globalAlpha=overlap ? 0.52 : 1;
-      cc.drawImage(TILE_IMAGES.atlas,sx,sy,sw,leafHeight,tree.x,tree.y,tree.w,tree.h*(leafHeight/sh));
-      cc.restore();
-    });
-  }
+  isoCam=drawIsoBattle(canvas,b,{atlas:TILE_IMAGES.atlas,frames:TILE_ATLAS,sprite:monSprite,
+    wooded:/forest|meadow|garden|grass|poison|graveyard|route|outskirts/i.test(theme),
+    activeId:b.activeId,reach,attack,effectiveness,hover:isoHover,smoke:b.smoke||[],
+    insets:battleInsets(),time:performance.now(),animate:settings.animations});
+}
+function startIsoLoop(){
+  if(isoLoop)return;
+  const tick=()=>{
+    if(!document.getElementById("map-canvas")){isoLoop=0;return;}
+    drawBattleMap();isoLoop=requestAnimationFrame(tick);
+  };
+  isoLoop=requestAnimationFrame(tick);
+}
+function updateTerrainPanel(){
+  const el=document.getElementById("terrain-panel"),b=battle();if(!el||!b)return;
+  const a=activeMon(),spot=isoHover||(a?{x:a.x,y:a.y}:null),info=spot&&terrainInfo(b.map,spot.x,spot.y);
+  if(!info){el.hidden=true;return;}
+  el.hidden=false;
+  el.innerHTML='<span class="terrain-swatch terrain-'+info.kind+'"></span><div><b>'+esc(info.name)+'</b><p>'+esc(info.desc)+'</p></div>';
 }
 function drawTitleWorld(){
   const canvas=document.getElementById("title-world-canvas");if(!canvas)return;
@@ -905,8 +838,10 @@ function drawTitleWorld(){
     }
     ctx.restore();
   });
-}function syncTokenPositions(){
+}
+function syncTokenPositions(){
   const b=battle();if(!b)return;
+  if(document.getElementById("map-canvas"))return; // canvas battle view redraws itself every frame
   b.mons.forEach(m=>{
     const el=document.querySelector('[data-token="'+m.uid+'"]');if(!el)return;
     el.style.left=(m.x/COLS*100)+"%";el.style.top=(m.y/ROWS*100)+"%";el.style.zIndex=10+m.y;
@@ -937,24 +872,72 @@ function renderMoveList(b,a){
 function renderOneTeamItem(m){
   return '<div class="team-item">'+showSprite(m.speciesId,"down","mon-art")+'<div class="team-info"><strong>'+esc(m.name)+' · Lv.'+m.level+'</strong><small>'+m.hp+'/'+m.maxHp+' HP</small>'+hpbar(m)+'</div>'+(m.hp<=0?'<span class="tag">FAINTED</span>':"")+'</div>';
 }
+const TYPE_ICON={Normal:"●",Fire:"🔥",Water:"💧",Electric:"⚡",Grass:"🍃",Ice:"❄",Fighting:"✊",Poison:"☠",Ground:"⛰",Flying:"🪶",Psychic:"🔮",Bug:"🐛",Rock:"🪨",Ghost:"👻",Dragon:"🐉",Dark:"🌑",Steel:"⚙",Fairy:"✨"};
+function typeIcon(t){return '<span class="type-icon type-'+esc(t)+'">'+(TYPE_ICON[t]||"●")+'</span>';}
+function victoryText(b){
+  const boss=b.boss;
+  if(boss)return "Defeat "+esc(boss.name)+"'s team."+(boss.rule?'<small>'+esc(boss.rule)+'</small>':"");
+  if(b.type==="wild")return "Defeat all opposing Pokémon."+(captureAvailable()?'<small>The last wild Pokémon can be recruited with a Poké Ball.</small>':'<small>Recruit the last wild Pokémon standing.</small>');
+  return "Defeat all opposing Pokémon.";
+}
+function battleOrderBar(b){
+  const list=alive(b.mons).slice().sort((a,c)=>a.nextTurn-c.nextTurn||c.speed-a.speed).slice(0,8);
+  return list.map(m=>{
+    const pct=Math.max(0,Math.min(100,m.hp/Math.max(1,m.maxHp)*100));
+    return '<div class="order-slot '+(m.uid===b.activeId?"current ":"")+(m.team?"foe":"ally")+'" title="'+esc(m.name)+' Lv.'+m.level+'">'+showSprite(m.speciesId,"down","order-sprite")+'<i><b style="width:'+pct+'%"></b></i></div>';
+  }).join("");
+}
+function battleCommandMenu(b,a){
+  const mine=a&&a.team===0&&!b.busy&&["move","act","aim"].includes(b.phase);
+  const itemOk=mine&&b.phase!=="aim"&&((run.items.potion>0&&a.hp<a.maxHp)||captureAvailable());
+  const cmd=(id,icon,label,on,sel)=>'<button class="cmd'+(sel?" sel":"")+'" data-action="'+id+'" '+(on?"":"disabled")+'><span class="cmd-icon">'+icon+'</span>'+label+'</button>';
+  return cmd("cmd-move","➤","Move",mine&&b.phase==="move",mine&&b.phase==="move"&&!battlePanel)+
+    cmd("cmd-attack","⚔","Attack",mine,mine&&(b.phase==="aim"||b.phase==="act")&&!battlePanel)+
+    cmd("cmd-party","◉","Pokémon",true,battlePanel==="party")+
+    cmd("cmd-item","✚","Item",itemOk,battlePanel==="item")+
+    cmd("wait","↻","Wait",mine&&b.phase!=="aim",false);
+}
+function battleMoveList(b,a){
+  if(!a)return '<p class="bm-note">Waiting for the next turn…</p>';
+  const mine=a.team===0&&!b.busy&&["move","act","aim"].includes(b.phase);
+  const rows=a.moves.map(id=>{
+    const mv=move(id);if(!mv)return "";
+    const pp=a.pp[id]||0,dis=!mine||pp<=0;
+    return '<button class="bmove'+(b.selectedMoveId===id?" sel":"")+'" data-action="select-move" data-id="'+id+'" '+(dis?"disabled":"")+' title="'+esc(mv.type+" · "+(mv.category==="status"?"Status":(mv.power||"—")+" power")+(mv.accuracy?" · "+mv.accuracy+"% acc":""))+'">'+typeIcon(mv.type)+'<span class="bm-name">'+esc(mv.name)+'</span><span class="bm-pp">PP '+pp+'/'+mv.pp+'</span></button>';
+  }).join("");
+  let foot="";
+  if(b.phase==="aim"&&mine)foot='<div class="bm-actions"><button class="bm-btn primary" data-action="confirm-move">Use '+esc(move(b.selectedMoveId)?.name||"move")+'</button><button class="bm-btn" data-action="cancel-aim">Cancel</button><span>Click a tile or use WASD to aim.</span></div>';
+  else if(a.team!==0)foot='<p class="bm-note">'+esc(a.name)+' is thinking…</p>';
+  return rows+foot;
+}
+function battlePanelHtml(b,a){
+  if(battlePanel==="party"){
+    return '<div class="battle-popup"><div class="bp-title">Your Pokémon<button data-action="cmd-close">✕</button></div>'+b.mons.filter(m=>m.team===0).map(m=>'<div class="bp-row'+(m.hp<=0?" fainted":"")+'">'+showSprite(m.speciesId,"down","bp-sprite")+'<div><b>'+esc(m.name)+' <small>Lv.'+m.level+'</small></b>'+pills(m.types)+hpbar(m)+'<small>'+m.hp+' / '+m.maxHp+' HP'+(m.status?' · '+esc(m.status.toUpperCase()):"")+'</small></div></div>').join("")+'</div>';
+  }
+  if(battlePanel==="item"){
+    const potion=run.items.potion>0&&a&&a.hp<a.maxHp,ball=captureAvailable();
+    return '<div class="battle-popup"><div class="bp-title">Items<button data-action="cmd-close">✕</button></div>'+
+      '<button class="bp-item" data-action="potion" '+(potion?"":"disabled")+'><b>Potion ×'+(run.items.potion||0)+'</b><small>Heal the active Pokémon. Uses the turn.</small></button>'+
+      '<button class="bp-item" data-action="capture" '+(ball?"":"disabled")+'><b>Poké Ball</b><small>'+(ball?"Try to recruit the last wild Pokémon. Uses the turn.":"Only when one wild Pokémon remains.")+'</small></button></div>';
+  }
+  return "";
+}
 function renderBattle(){
-  const enc=curEncounter(),b=battle(),a=activeMon(),boss=b.boss,areaDef=currentArea();
-  const activeBody=a?'<div class="active-pokemon-card">'+showSprite(a.speciesId,a.face||"down","active-pokemon-sprite")+'<div class="active-pokemon-meta"><div class="active-pokemon-name">'+esc(a.name)+' <small>Lv.'+a.level+'</small></div>'+pills(a.types)+'<div class="active-pokemon-hp"><span>'+a.hp+' / '+a.maxHp+' HP</span>'+hpbar(a)+'</div></div></div>':'<p class="game-hint">Waiting for next turn…</p>';
-  const enemyBody=b.mons.filter(m=>m.team===1).map(m=>'<div class="enemy-mini '+(m.hp<=0?"fainted":"")+'">'+showSprite(m.speciesId,m.face||"down","enemy-mini-sprite")+'<div class="enemy-mini-info"><b>'+esc(m.name)+'</b><span>Lv.'+m.level+' · '+m.hp+'/'+m.maxHp+' HP</span>'+hpbar(m)+'</div></div>').join("");
-  const hudBadges=BADGES.map((bd,i)=>'<span class="game-badge '+(run.badges.includes(bd[0])?"earned":"")+'">'+(i+1)+'</span>').join("");
-  return '<section class="battle-game-screen">'+
-    '<header class="game-topbar"><div class="game-top-left"><span class="game-logo-mark">KT</span><div class="game-location"><span class="game-eyebrow">KANTO FIELD OPERATIONS</span><b>'+esc(areaDef.name)+'</b></div></div>'+
-    '<div class="game-top-center"><span class="hud-chip">ENCOUNTER <b>'+enc.number+'</b> / 130</span><span class="hud-chip">'+run.badges.length+'/8 BADGES</span><span class="hud-chip">'+run.money+' COINS</span></div>'+
-    '<div class="game-top-right"><button class="game-icon-button" data-action="pause-game" title="Pause (Esc)">Ⅱ</button><button class="game-icon-button" data-action="toggle-settings" title="Settings">⚙</button><button class="game-icon-button" data-action="fullscreen" title="Fullscreen">⛶</button></div></header>'+
-    '<div class="battle-board-shell"><div class="board-frame"><div class="board-scene-title"><span>'+esc(boss?boss.role:b.type==="wild"?"WILD POKÉMON":"TRAINER BATTLE")+'</span><span>'+encounterLabel(enc.number)+'</span></div><div class="board" style="position:relative;aspect-ratio:'+COLS+'/'+ROWS+'"><canvas id="map-canvas" width="'+(COLS*TILE)+'" height="'+(ROWS*TILE)+'"></canvas>'+renderTokens(b)+'<canvas id="canopy-canvas" width="'+(COLS*TILE)+'" height="'+(ROWS*TILE)+'" aria-hidden="true"></canvas></div><div class="board-scene-foot"><span>◈ '+esc(areaDef.name.toUpperCase())+'</span><span>CLICK BLUE TILE TO MOVE · CLICK A TILE TO AIM</span></div></div></div>'+
-    '<aside class="battle-side-hud">'+
-      '<section class="game-window turn-window"><div class="game-window-title"><span>TURN ORDER</span><small>SPD</small></div>'+turnBar(b)+'</section>'+
-      '<section class="game-window active-window"><div class="game-window-title"><span>ACTIVE POKÉMON</span><small>YOUR TURN</small></div>'+activeBody+'</section>'+
-      '<section class="game-window action-window"><div class="game-window-title"><span>COMMAND</span><small>'+(b.phase==="move"?"MOVE / ACT":b.phase==="aim"?"AIM / CONFIRM":b.phase==="ai"?"OPPONENT TURN":"BATTLE")+'</small></div>'+renderMoveList(b,a)+'</section>'+
-      '<section class="game-window enemy-window"><div class="game-window-title"><span>OPPONENTS</span><small>'+b.mons.filter(m=>m.team===1&&m.hp>0).length+' ACTIVE</small></div><div class="enemy-mini-list">'+enemyBody+'</div></section>'+
-      '<section class="game-window badge-window"><div class="game-window-title"><span>GYM BADGES</span><small>'+run.badges.length+'/8</small></div><div class="game-badge-row">'+hudBadges+'</div></section>'+
-    '</aside>'+
-    '<div class="battle-log-window"><div class="game-window-title"><span>BATTLE LOG</span><small>LIVE FEED</small></div><div class="game-battle-log" id="battle-logs">'+b.log.slice(-4).map(esc).join("\n")+'</div></div>'+
+  const enc=curEncounter(),b=battle(),a=activeMon(),areaDef=currentArea();
+  const turnName=a?(a.team===0?esc(a.name)+"'s turn":"Opponent: "+esc(a.name)):"…";
+  const card=a?'<div class="bcard-sprite">'+showSprite(a.speciesId,"down","bcard-img")+'</div><div class="bcard-info"><div class="bcard-name">'+esc(a.name)+(a.team?' <em>FOE</em>':'')+'</div><div class="bcard-lv">Lv. '+a.level+'</div><div class="bcard-hp"><span>HP</span>'+hpbar(a)+'</div><div class="bcard-hpnum">'+a.hp+' / '+a.maxHp+'</div><div class="bcard-types">'+a.types.map(t=>'<span class="type type-'+esc(t)+'">'+esc(t)+'</span>').join("")+'</div></div>':'';
+  return '<section class="iso-battle">'+
+    '<canvas id="map-canvas" aria-label="Battlefield"></canvas>'+
+    '<div class="bpanel turn-box"><b>Turn '+(b.turnCount||1)+'</b><span>'+turnName+'</span></div>'+
+    '<div class="bpanel order-bar">'+battleOrderBar(b)+'</div>'+
+    '<div class="bpanel victory-box"><div class="vb-title">Victory Condition</div><div class="vb-body">'+victoryText(b)+'</div></div>'+
+    '<div class="battle-sys"><span class="hud-chip">'+esc(areaDef.name)+' · '+enc.number+'/130</span><button class="game-icon-button" data-action="pause-game" title="Pause (Esc)">Ⅱ</button><button class="game-icon-button" data-action="toggle-settings" title="Settings">⚙</button></div>'+
+    '<nav class="bpanel cmd-menu">'+battleCommandMenu(b,a)+'</nav>'+
+    battlePanelHtml(b,a)+
+    '<div class="battle-log-line" id="battle-logs">'+esc(b.log.slice(-1)[0]||"")+'</div>'+
+    '<div class="bpanel bcard">'+card+'</div>'+
+    '<div class="bpanel bmoves">'+battleMoveList(b,a)+'</div>'+
+    '<div class="bpanel terrain-box" id="terrain-panel" hidden></div>'+
   '</section>';
 }
 function renderSpecial(){
@@ -1019,6 +1002,7 @@ function render(){
   if(settingsOpen)app.insertAdjacentHTML("beforeend",renderSettings());
   else if(pauseOpen)app.insertAdjacentHTML("beforeend",renderPause());
   drawBattleMap();
+  if(document.getElementById("map-canvas")){startIsoLoop();updateTerrainPanel();}
   if(screen==="menu")drawTitleWorld();
 }
 function startNewRun(){
@@ -1051,12 +1035,17 @@ function handleAction(btn){
   }
   else if(act==="begin-run")startNewRun();
   else if(act==="next-encounter")createNextEncounter();
-  else if(act==="select-move")selectMove(id);
+  else if(act==="cmd-move"){battlePanel="";const b=battle();if(b&&b.phase==="aim")cancelAim();else render();}
+  else if(act==="cmd-attack"){battlePanel="";const a=activeMon(),b=battle();if(a&&b&&b.phase!=="aim"){const first=a.moves.find(m=>(a.pp[m]||0)>0);if(first)selectMove(first);else render();}else render();}
+  else if(act==="cmd-party"){battlePanel=battlePanel==="party"?"":"party";render();}
+  else if(act==="cmd-item"){battlePanel=battlePanel==="item"?"":"item";render();}
+  else if(act==="cmd-close"){battlePanel="";render();}
+  else if(act==="select-move"){battlePanel="";selectMove(id);}
   else if(act==="confirm-move")confirmMove();
   else if(act==="cancel-aim")cancelAim();
   else if(act==="wait")doWait();
-  else if(act==="capture")playerCapture();
-  else if(act==="potion")usePotion();
+  else if(act==="capture"){battlePanel="";playerCapture();}
+  else if(act==="potion"){battlePanel="";usePotion();}
   else if(act==="recruit-offer"){recruit(id,avgLevel());endSpecial();}
   else if(act==="choose-trade")chooseTrade(id);
   else if(act==="confirm-trade")confirmTrade();
@@ -1078,11 +1067,16 @@ app.addEventListener("click",e=>{
   const canvas=e.target.closest("#map-canvas");
   if(!canvas)return;
   const b=battle(),a=activeMon();if(!b||!a||a.team!==0||b.busy)return;
-  const rect=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-rect.left)/rect.width*COLS),y=Math.floor((e.clientY-rect.top)/rect.height*ROWS);
-  if(x<0||y<0||x>=COLS||y>=ROWS)return;
+  if(battlePanel){battlePanel="";render();return;}
+  const rect=canvas.getBoundingClientRect(),hit=isoCam&&pickTile(b.map,isoCam,e.clientX-rect.left,e.clientY-rect.top);
+  if(!hit)return;const {x,y}=hit;
   if(b.phase==="move"){playerMoveTo(x,y);return;}
   if(b.phase==="aim"&&b.selectedMoveId&&!isSelfMove(move(b.selectedMoveId))){
-    b.direction=directionTo(a,x,y);a.face=b.direction;drawBattleMap();
+    if(x===a.x&&y===a.y)return;
+    const dir=directionTo(a,x,y);
+    // clicking inside the already-aimed red area confirms the attack
+    if(dir===b.direction&&affectedTiles(a,move(b.selectedMoveId),dir,b.map).some(p=>p[0]===x&&p[1]===y)){confirmMove();return;}
+    b.direction=dir;a.face=dir;drawBattleMap();
   }
 });
 app.addEventListener("change",e=>{
@@ -1109,8 +1103,11 @@ app.addEventListener("input",e=>{
 });
 app.addEventListener("mousemove",e=>{
   const cv=e.target.closest("#map-canvas"),b=battle(),a=activeMon();
-  if(!cv||!b||!a||a.team!==0||b.phase!=="aim"||!b.selectedMoveId||isSelfMove(move(b.selectedMoveId))||b.busy)return;
-  const rect=cv.getBoundingClientRect(),x=Math.max(0,Math.min(COLS-1,Math.floor((e.clientX-rect.left)/rect.width*COLS))),y=Math.max(0,Math.min(ROWS-1,Math.floor((e.clientY-rect.top)/rect.height*ROWS)));
+  if(!cv||!b)return;
+  const rect=cv.getBoundingClientRect(),hit=isoCam&&pickTile(b.map,isoCam,e.clientX-rect.left,e.clientY-rect.top);
+  if((hit&&(!isoHover||hit.x!==isoHover.x||hit.y!==isoHover.y))||(!hit&&isoHover)){isoHover=hit;updateTerrainPanel();}
+  if(!hit||!a||a.team!==0||b.phase!=="aim"||!b.selectedMoveId||isSelfMove(move(b.selectedMoveId))||b.busy)return;
+  const {x,y}=hit;if(x===a.x&&y===a.y)return;
   const dir=directionTo(a,x,y);
   if(dir!==b.direction){b.direction=dir;a.face=dir;drawBattleMap();syncTokenPositions();}
 });
