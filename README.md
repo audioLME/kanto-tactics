@@ -15,6 +15,10 @@ No build step or backend is required. Run progress autosaves to localStorage in 
 - **Wait / items:** Wait, use a Potion, or attempt a capture instead of attacking. Capture is available only when one wild Pokémon remains alive. A failed attempt uses your turn.
 - **Between encounters:** use the party/reserve controls to add, swap, or revive Pokémon. Trainers and Gym/League teams are limited by your current party capacity; wild groups can contain up to four Pokémon.
 
+## Survivor mode (prototype)
+
+Open `survivors.html` (or **Survivor Mode** on the title menu). It's a real-time, top-down survivors-style mode. Pick a starter, move with WASD/arrow keys (or drag on touch), and your moves fire automatically. Collect XP gems and pick one of three upgrades each level: a new move (up to four), a move upgrade (up to ★5), or a held item. Your starter evolves mid-run. Press Space for an Ultimate once the meter fills, and defeat the boss when the five-minute timer ends. A move's type decides how it attacks: Fire/Water/Ice and special moves shoot, Electric/Flying strike from above, Grass/Bug orbit, Poison/Psychic/Ghost make an aura, Ground/Rock send a shockwave, and physical Normal/Fighting moves swipe.
+
 ## Included in this build
 
 - Main menu, new run, continue, three-Pokémon starter selection, Pokédex search.

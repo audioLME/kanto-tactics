@@ -1,0 +1,76 @@
+:root{--ink:#0b1424;--panel:rgba(10,18,34,.92);--line:#cfd6e6;--fg:#f4f2ea;--gold:#f5c542}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b3541;color:var(--fg);font:600 14px/1.35 Nunito,system-ui,sans-serif}
+#game{position:fixed;inset:0;display:block;image-rendering:pixelated;touch-action:none}
+#ui{position:fixed;inset:0;pointer-events:none}
+#ui button,#ui a,.overlay{pointer-events:auto}
+kbd{font:600 .85em 'Pixelify Sans',monospace;background:#1e2a44;border:1px solid #4a5878;border-bottom-width:2px;border-radius:4px;padding:0 .35em}
+
+.hud{position:absolute;inset:0;font-family:'Pixelify Sans',monospace;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.hud-top{position:absolute;left:12px;right:12px;top:10px}
+.xpbar{position:relative;height:14px;background:#10192c;border:2px solid #05080f;outline:2px solid var(--line);border-radius:7px;overflow:hidden}
+.xpbar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#3a8cff,#62d6ff)}
+.xpbar .lv{position:absolute;right:8px;top:-2px;font-size:13px;text-shadow:0 1px 0 #000}
+.hud-left{position:absolute;left:12px;top:36px;display:flex;flex-direction:column;gap:6px}
+.who,.moves{background:var(--panel);border:2px solid var(--line);outline:2px solid #05080f;border-radius:8px;padding:6px 10px}
+.who .nm{font-size:16px;font-weight:700}
+.hp{position:relative;width:190px;height:12px;background:#222;border:2px solid #7ad;border-radius:6px;overflow:hidden;margin-top:3px}
+.hp b{display:block;height:100%;background:#5ed46a}
+.hp span{position:absolute;right:6px;top:-3px;font-size:11px;text-shadow:0 1px 0 #000}
+.moves{display:flex;flex-direction:column;gap:2px;font-size:13px;min-width:190px}
+.mv{display:flex;align-items:center;gap:6px}
+.mv .dot{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.mv em{margin-left:auto;font-style:normal;color:var(--gold);font-size:11px}
+.pass{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.pass span{font-size:11px;background:#1e2a44;border-radius:4px;padding:0 5px}
+.hud-center{position:absolute;left:50%;top:32px;transform:translateX(-50%);text-align:center;text-shadow:0 2px 0 #000}
+.timer{font-size:30px;font-weight:700;letter-spacing:1px}
+.kills{font-size:14px;opacity:.9}
+.hud-right{position:absolute;right:12px;top:36px;display:flex;gap:8px;align-items:flex-start}
+.ult{position:relative;width:64px;height:64px;border-radius:50%;border:3px solid var(--line);outline:2px solid #05080f;background:#10192c;color:#fff;font:700 15px 'Pixelify Sans',monospace;overflow:hidden;cursor:pointer}
+.ult i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,#ff7a3a,#ffd84a);opacity:.75}
+.ult span{position:relative;z-index:1;text-shadow:0 1px 0 #000}
+.ult.ready{border-color:var(--gold);animation:pulse .8s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.08);box-shadow:0 0 18px var(--gold)}}
+.pause-btn{width:40px;height:40px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:#fff;font:700 14px 'Pixelify Sans',monospace;cursor:pointer}
+.bossbar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(520px,80vw);text-align:center;text-shadow:0 2px 0 #000;font-size:16px}
+.bossbar div{height:14px;background:#10192c;border:2px solid #05080f;outline:2px solid #ff5a5a;border-radius:7px;overflow:hidden;margin-top:2px}
+.bossbar b{display:block;height:100%;background:#ff5a5a}
+.banner{position:absolute;left:50%;top:22%;transform:translate(-50%,-10px);font-size:24px;font-weight:700;text-shadow:0 3px 0 #000;opacity:0;transition:.25s;white-space:nowrap}
+.banner.show{opacity:1;transform:translate(-50%,0)}
+
+.overlay{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,10,20,.55);padding:16px}
+.overlay.start{background:radial-gradient(ellipse at center,rgba(5,10,20,.25),rgba(5,10,20,.75))}
+.panel{background:var(--panel);border:3px solid var(--line);outline:3px solid #05080f;border-radius:12px;padding:20px 22px;max-width:760px;width:100%;text-align:center}
+.panel.small{max-width:380px;display:flex;flex-direction:column;gap:10px}
+.panel h1{font:700 40px/1.05 'Pixelify Sans',monospace;margin:4px 0 8px}
+.panel h2{font:700 26px 'Pixelify Sans',monospace;margin:0 0 12px}
+.panel h2 small{font-size:16px;opacity:.7}
+.eyebrow{font:600 12px 'Pixelify Sans',monospace;letter-spacing:2px;color:var(--gold);margin:0}
+.sub{opacity:.85;max-width:560px;margin:0 auto 16px}
+.starters{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.starter,.choice{background:#121c33;border:2px solid #3a4866;border-radius:10px;color:#fff;cursor:pointer;padding:10px;font:inherit;transition:transform .1s,border-color .1s}
+.starter:hover,.choice:hover,.starter:focus-visible,.choice:focus-visible{border-color:var(--c);transform:translateY(-2px);outline:none}
+.starter img{width:80px;height:80px;image-rendering:pixelated;display:block;margin:0 auto}
+.starter b{display:block;font:700 16px 'Pixelify Sans',monospace}
+.starter small{color:var(--c)}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.choice{display:flex;flex-direction:column;gap:4px;text-align:left;border-left:6px solid var(--c);min-height:120px}
+.choice kbd{align-self:flex-end;font-size:11px}
+.choice small{font:600 11px 'Pixelify Sans',monospace;color:var(--c);letter-spacing:1px}
+.choice b{font:700 18px 'Pixelify Sans',monospace}
+.choice span{opacity:.85;font-size:13px}
+.btn{display:block;padding:10px;border-radius:8px;border:2px solid var(--gold);background:#2a2410;color:#fff;font:700 16px 'Pixelify Sans',monospace;cursor:pointer;text-decoration:none}
+.btn.ghost{border-color:#4a5878;background:transparent}
+.back{display:inline-block;margin-top:14px;color:#cfd6e6}
+.legal{font-size:11px;opacity:.55;margin:10px 0 0}
+@media (max-width:640px){
+  .starters{grid-template-columns:repeat(2,1fr)}
+  .choices{grid-template-columns:1fr}
+  .choice{min-height:0}
+  .panel h1{font-size:30px}
+  .hud-left{top:32px;transform:scale(.85);transform-origin:top left}
+  .hud-center{top:auto;bottom:16px}
+  .timer{font-size:22px}
+  .banner{font-size:16px}
+}

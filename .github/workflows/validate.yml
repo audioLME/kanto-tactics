@@ -19,6 +19,7 @@ jobs:
           node --input-type=module --check < src/game.js
           node --input-type=module --check < src/core.js
           node --input-type=module --check < src/tilesets.js
+          node --input-type=module --check < src/survivors.js
       - name: Validate game data JSON
         run: |
           node -e "for (const f of ['data/pokemon.json','data/moves.json','data/areas.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
